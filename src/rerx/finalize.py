@@ -8,12 +8,16 @@ all run per plate rather than concatenating the whole dataset into memory
 (mirrors the storage partitioning in :func:`rerx.cytotable.plate_partitions`
 / :func:`rerx.cytotable.write_partitioned_profiles`, plan.md section 24).
 
-This module also gates buscar behind a biological QC check
-(:func:`rerx.validate.check_control_separation`): buscar's own
-``calculate_buscar_scores`` raises when a plate's mock and disease
-controls have no separating morphology feature (empty on-signature -> a
-zero-row Earth Mover's Distance computation), so a bad plate must be
-detected and skipped, not allowed to crash the whole run.
+This module also runs a biological QC check
+(:func:`rerx.validate.check_control_separation`) before buscar and reports
+it, but no longer uses it to gate buscar: a median |Cohen's d| across all
+features is too strict a bar (RxRx19a plates can have real signal in a
+handful of features while most don't move), so buscar always gets a
+chance to run. buscar's own ``calculate_buscar_scores`` can still raise
+when a plate's mock and disease controls have no separating morphology
+feature at all (empty on-signature -> a zero-row Earth Mover's Distance
+computation); that case is caught and recorded as a skip reason rather
+than allowed to crash the whole run.
 """
 
 from dataclasses import dataclass
@@ -102,16 +106,16 @@ class PlateFinalizeResult:
 def _buscar_skip_reason(
     control_separation: ControlSeparationResult, run_buscar: bool
 ) -> str | None:
-    """Describe the existing buscar gates without changing their decisions."""
+    """Describe why buscar won't run, or ``None`` if it should be attempted.
+
+    Control separation (median |Cohen's d|) is reported but no longer
+    blocks buscar: it's kept on ``control_separation`` for QC visibility,
+    not used as a gate here.
+    """
     if not run_buscar:
         return "run_buscar=False"
     if control_separation.skipped:
         return "control separation check was skipped (missing data)"
-    # NOTE: Check is now non-blocking; we keep the metric for reporting
-        # but we no longer skip buscar.
-        # The previous behavior returned a skip reason when the controls
-        # did not separate enough.  For a non-blocking gate, this logic has
-        # been removed.
     return None
 
 
