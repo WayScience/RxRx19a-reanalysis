@@ -163,69 +163,39 @@ def test_finalize_plate_control_separation_flags_bad_plate(tmp_path: Path) -> No
     assert result.buscar_skipped_reason is not None
 
 
-def test_finalize_plate_runs_buscar_despite_weak_median_effect_size(
-    tmp_path: Path,
+def test_finalize_plate_runs_buscar_despite_failed_control_separation(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    # One feature separates strongly but nine don't, so the *median*
-    # Cohen's d across all ten features fails the 0.5 threshold even
-    # though buscar's own per-feature signature detection has plenty to
-    # work with. The gate must not block buscar here (issue #19): a
-    # weak aggregate shouldn't stop a plate that still has usable signal.
-    rng = np.random.default_rng(0)
-    n_cells_per_well = 10
-    n_noise_features = 9
-    rows = []
-    for well, disease in [("A01", "Mock"), ("A02", "Active SARS-CoV-2")]:
-        shift = 0.0 if disease == "Mock" else 5.0
-        for cell_idx in range(n_cells_per_well):
-            row = {
-                "Metadata_cell_id": f"{well}_c{cell_idx}",
-                "Image_Metadata_Experiment": "HRCE-1",
-                "Image_Metadata_Plate": "25",
-                "Image_Metadata_Well": well,
-                "Image_Metadata_Site": 1,
-                "Cells_AreaShape_Area": rng.normal(shift, 1.0),
-            }
-            for i in range(n_noise_features):
-                row[f"Cells_Noise_{i}"] = rng.normal(0.0, 1.0)
-            rows.append(row)
-    raw = pd.DataFrame(rows)
-    site_metadata = pd.DataFrame(
-        [
-            {
-                "experiment": "HRCE-1",
-                "plate": "25",
-                "well": "A01",
-                "site": 1,
-                "disease_condition": "Mock",
-                "treatment": None,
-                "treatment_conc": None,
-            },
-            {
-                "experiment": "HRCE-1",
-                "plate": "25",
-                "well": "A02",
-                "site": 1,
-                "disease_condition": "Active SARS-CoV-2",
-                "treatment": None,
-                "treatment_conc": None,
-            },
-        ]
+    # The Cohen's d threshold behavior itself (pass/fail/skip) is covered
+    # by tests/test_validate.py; here we only need the gate to NOT block
+    # buscar on a failing result, so stub the check deterministically
+    # instead of engineering data to coincidentally fail it (issue #19).
+    from rerx.validate import ControlSeparationResult
+
+    failed_result = ControlSeparationResult(
+        checked_features=10,
+        separated_features=1,
+        median_abs_effect_size=0.1,
+        skipped=False,
+    )
+    monkeypatch.setattr(
+        finalize_module, "check_control_separation", lambda *a, **k: failed_result
     )
 
+    raw = _plate_raw_profiles().drop(
+        columns=["_disease_condition", "_treatment", "_treatment_conc"]
+    )
     result = finalize_plate(
         raw_profiles=raw,
-        site_metadata=site_metadata,
+        site_metadata=_site_metadata(),
         run_dir=tmp_path / "run",
         experiment="HRCE-1",
         plate="25",
     )
 
-    assert result.control_separation is not None
-    # The gate's own threshold isn't met, confirming this plate would
-    # have been skipped under the old blocking behavior ...
+    assert result.control_separation is failed_result
     assert not result.control_separation.passed
-    # ... but buscar still runs and scores it under the new gate.
+    # buscar still runs and scores despite the failed check.
     assert result.buscar is not None
     assert result.buscar_skipped_reason is None
 

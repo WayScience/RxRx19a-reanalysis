@@ -9,15 +9,11 @@ all run per plate rather than concatenating the whole dataset into memory
 / :func:`rerx.cytotable.write_partitioned_profiles`, plan.md section 24).
 
 This module also runs a biological QC check
-(:func:`rerx.validate.check_control_separation`) before buscar and reports
-it, but no longer uses it to gate buscar: a median |Cohen's d| across all
-features is too strict a bar (RxRx19a plates can have real signal in a
-handful of features while most don't move), so buscar always gets a
-chance to run. buscar's own ``calculate_buscar_scores`` can still raise
-when a plate's mock and disease controls have no separating morphology
-feature at all (empty on-signature -> a zero-row Earth Mover's Distance
-computation); that case is caught and recorded as a skip reason rather
-than allowed to crash the whole run.
+(:func:`rerx.validate.check_control_separation`) and reports it on the
+result, but does not use it to gate buscar. buscar's own
+``calculate_buscar_scores`` call is wrapped so a plate with no
+separating morphology feature at all is skipped rather than crashing
+the run.
 """
 
 from dataclasses import dataclass
@@ -108,9 +104,7 @@ def _buscar_skip_reason(
 ) -> str | None:
     """Describe why buscar won't run, or ``None`` if it should be attempted.
 
-    Control separation (median |Cohen's d|) is reported but no longer
-    blocks buscar: it's kept on ``control_separation`` for QC visibility,
-    not used as a gate here.
+    Control separation is reported on the result, not used as a gate.
     """
     if not run_buscar:
         return "run_buscar=False"
