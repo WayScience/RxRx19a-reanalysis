@@ -5,3 +5,10 @@ rules:
     config:
       policies:
         "*": ref-pin
+  # Align zizmor's minimum-cooldown threshold with this repo's intentional
+  # Dependabot cooldown policy (.github/dependabot.yml sets semver-patch-days: 3
+  # for the uv ecosystem), rather than lowering that intentional policy to
+  # satisfy zizmor's new (v1.33+) default-days/semver-*-days evaluation.
+  dependabot-cooldown:
+    config:
+      days: 3
