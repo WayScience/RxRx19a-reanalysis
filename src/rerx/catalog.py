@@ -228,13 +228,10 @@ def build_run_catalog(  # noqa: PLR0913 - retain positional API plus resource kn
                 columns=len(schema),
             )
             for registered, f in enumerate(files, start=1):
-                # Drain the CALL result: duckdb 2.x keeps the connection's
-                # last result unfinished until it is fetched out, and the
-                # next table's register() then raises ResourceInUseException.
                 con.execute(
                     "CALL ducklake_add_data_files(?, ?, ?, allow_missing => true)",
                     ["rerx_catalog", table, str(f)],
-                ).fetchall()
+                )
                 if registered % 100 == 0 or registered == len(files):
                     log_stage(
                         "stage=catalog event=register_progress",
@@ -243,10 +240,7 @@ def build_run_catalog(  # noqa: PLR0913 - retain positional API plus resource kn
                         files=len(files),
                     )
             log_stage("stage=catalog event=verify_start", table=table, files=len(files))
-            # fetchone() does not drain a streaming result under duckdb 2.x;
-            # a later register() on this connection would then raise
-            # ResourceInUseException. fetchall() fully drains it.
-            row_count = con.execute(f"SELECT COUNT(*) FROM {table}").fetchall()[0]
+            row_count = con.execute(f"SELECT COUNT(*) FROM {table}").fetchone()
             log_stage(
                 "stage=catalog event=table_end",
                 table=table,
