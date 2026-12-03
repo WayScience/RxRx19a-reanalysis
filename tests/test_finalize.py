@@ -163,6 +163,43 @@ def test_finalize_plate_control_separation_flags_bad_plate(tmp_path: Path) -> No
     assert result.buscar_skipped_reason is not None
 
 
+def test_finalize_plate_runs_buscar_despite_failed_control_separation(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # The Cohen's d threshold behavior itself (pass/fail/skip) is covered
+    # by tests/test_validate.py; here we only need the gate to NOT block
+    # buscar on a failing result, so stub the check deterministically
+    # instead of engineering data to coincidentally fail it (issue #19).
+    from rerx.validate import ControlSeparationResult
+
+    failed_result = ControlSeparationResult(
+        checked_features=10,
+        separated_features=1,
+        median_abs_effect_size=0.1,
+        skipped=False,
+    )
+    monkeypatch.setattr(
+        finalize_module, "check_control_separation", lambda *a, **k: failed_result
+    )
+
+    raw = _plate_raw_profiles().drop(
+        columns=["_disease_condition", "_treatment", "_treatment_conc"]
+    )
+    result = finalize_plate(
+        raw_profiles=raw,
+        site_metadata=_site_metadata(),
+        run_dir=tmp_path / "run",
+        experiment="HRCE-1",
+        plate="25",
+    )
+
+    assert result.control_separation is failed_result
+    assert not result.control_separation.passed
+    # buscar still runs and scores despite the failed check.
+    assert result.buscar is not None
+    assert result.buscar_skipped_reason is None
+
+
 def test_finalize_plate_keep_frames_false_frees_frames_but_keeps_counts(
     tmp_path: Path,
 ) -> None:

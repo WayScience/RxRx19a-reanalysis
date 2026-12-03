@@ -8,12 +8,12 @@ all run per plate rather than concatenating the whole dataset into memory
 (mirrors the storage partitioning in :func:`rerx.cytotable.plate_partitions`
 / :func:`rerx.cytotable.write_partitioned_profiles`, plan.md section 24).
 
-This module also gates buscar behind a biological QC check
-(:func:`rerx.validate.check_control_separation`): buscar's own
-``calculate_buscar_scores`` raises when a plate's mock and disease
-controls have no separating morphology feature (empty on-signature -> a
-zero-row Earth Mover's Distance computation), so a bad plate must be
-detected and skipped, not allowed to crash the whole run.
+This module also runs a biological QC check
+(:func:`rerx.validate.check_control_separation`) and reports it on the
+result, but does not use it to gate buscar. buscar's own
+``calculate_buscar_scores`` call is wrapped so a plate with no
+separating morphology feature at all is skipped rather than crashing
+the run.
 """
 
 from dataclasses import dataclass
@@ -102,18 +102,14 @@ class PlateFinalizeResult:
 def _buscar_skip_reason(
     control_separation: ControlSeparationResult, run_buscar: bool
 ) -> str | None:
-    """Describe the existing buscar gates without changing their decisions."""
+    """Describe why buscar won't run, or ``None`` if it should be attempted.
+
+    Control separation is reported on the result, not used as a gate.
+    """
     if not run_buscar:
         return "run_buscar=False"
     if control_separation.skipped:
         return "control separation check was skipped (missing data)"
-    if not control_separation.passed:
-        return (
-            "mock/active_untreated controls do not separate "
-            f"(median |Cohen's d| = {control_separation.median_abs_effect_size:.3f} "
-            f"< {control_separation.effect_threshold}); buscar would error on an "
-            "empty on-signature, so it was skipped for this plate"
-        )
     return None
 
 
