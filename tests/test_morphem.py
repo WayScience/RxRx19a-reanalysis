@@ -222,7 +222,7 @@ def test_morphem_profile_count(tmp_path: Path) -> None:
 
 def _torch_available() -> bool:
     try:
-        import torch  # ty: ignore[unresolved-import]  # noqa: F401
+        import torch  # ty: ignore[import-not-found]  # noqa: F401
 
         return True
     except ImportError:
