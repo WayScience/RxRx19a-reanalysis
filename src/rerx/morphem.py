@@ -122,7 +122,7 @@ def load_model() -> Any:  # noqa: ANN401
     """
     import os
 
-    from transformers import AutoModel  # ty: ignore[unresolved-import]
+    from transformers import AutoModel  # ty: ignore[import-not-found]
 
     model_dir = os.environ.get(MORPHEM_MODEL_DIR_ENV)
     if model_dir:
@@ -151,9 +151,9 @@ def _build_transform() -> Any:  # noqa: ANN401
         channel only), PerImageNormalize (instance norm per image), and a
         resize to 224x224 with antialias.
     """
-    import torch  # ty: ignore[unresolved-import]
-    from torch import nn  # ty: ignore[unresolved-import]
-    from torchvision import transforms as v2  # ty: ignore[unresolved-import]
+    import torch  # ty: ignore[import-not-found]
+    from torch import nn  # ty: ignore[import-not-found]
+    from torchvision import transforms as v2  # ty: ignore[import-not-found]
 
     saturated = MORPHEM_SATURATED_PIXEL_VALUE
 
@@ -229,7 +229,7 @@ def crops_to_tensor(crops: pd.DataFrame) -> Any:  # noqa: ANN401
         If torch/PIL are not installed (host environments never call
         this; it runs inside containers/morphem.def).
     """
-    import torch  # ty: ignore[unresolved-import]
+    import torch  # ty: ignore[import-not-found]
     from PIL import Image
 
     n = len(crops)
@@ -280,7 +280,7 @@ class MorphemEmbedResult:
 
 def _select_device() -> str:
     """Pick the best available torch device (cuda > mps > cpu)."""
-    import torch  # ty: ignore[unresolved-import]
+    import torch  # ty: ignore[import-not-found]
 
     if torch.cuda.is_available():
         return "cuda"
@@ -330,7 +330,7 @@ def embed_crops_batched(
     """
     import time
 
-    import torch  # ty: ignore[unresolved-import]
+    import torch  # ty: ignore[import-not-found]
 
     transform = _build_transform()
     n = images.shape[0]
