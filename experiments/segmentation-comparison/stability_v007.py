@@ -1,11 +1,11 @@
 """
-How much does 0.0.7 change its answer when only the seed or the trial count changes?
+How much does 0.0.8 change its answer when only the seed or the trial count changes?
 
 Runs three searches on the 16 earlier sites for each seed and each trial
 count. For each run it saves the chosen settings and the agreement with real
 CellProfiler running Jenna's file. The main run uses seed 7 and 24 trials.
 
-Run with the 0.0.7 environment::
+Run with the 0.0.8 environment::
 
     <venv>/bin/python stability_v007.py --source-root <images> --work-dir <work>
 """

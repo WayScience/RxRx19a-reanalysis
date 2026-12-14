@@ -77,7 +77,7 @@ def narrative(scores, summary, changes, labels, p25_stats) -> dict[str, str]:  #
 This report asks three questions.
 How much do her settings change the objects?
 How close can cp-anywhere autoseg get to her result without seeing it?
-Does the released cp-anywhere 0.0.7 do better, and does it still work on the dim wells of Plate 25?</p>
+Does the released cp-anywhere 0.0.8 do better, and does it still work on the dim wells of Plate 25?</p>
 <div class="box">
 <p><strong>Read this first.</strong></p>
 <ul>
@@ -85,7 +85,7 @@ Does the released cp-anywhere 0.0.7 do better, and does it still work on the dim
 <li>The sample is {n_sites} sites from {len(plates)} plates of human kidney cells (HRCE): per plate, 2 Mock sites and 2 untreated Active SARS-CoV-2 sites. The sites are fixed by a seed.</li>
 <li>The earlier autoseg chose its settings on the {len(tuning_plates)} tuning plates ({", ".join(tuning_plates)}). The other {len(held_plates)} plates ({", ".join(held_plates)}) are held out.</li>
 <li>The earlier autoseg never sees Jenna's output. A second search does see it (labelled "tuned to Jenna's output"). It shows the best that autoseg's own settings can do.</li>
-<li>The first sections use an earlier cp-anywhere version (commit <code>{summary["cp_anywhere_commit"]}</code>). It cannot run the option "lower-resolution image to find local maxima", so its replays switch it off. Real CellProfiler keeps it on. The effect is small: nuclei {_pct(replay["nuclei_signed_pct"])}, F1 {replay["nuclei_f1"]:.2f}. The later sections use cp-anywhere 0.0.7, which runs the option.</li>
+<li>The first sections use an earlier cp-anywhere version (commit <code>{summary["cp_anywhere_commit"]}</code>). It cannot run the option "lower-resolution image to find local maxima", so its replays switch it off. Real CellProfiler keeps it on. The effect is small: nuclei {_pct(replay["nuclei_signed_pct"])}, F1 {replay["nuclei_f1"]:.2f}. The later sections use cp-anywhere 0.0.8, which runs the option.</li>
 <li>Plate 25 is a second test on 24 more sites. Its reference is a Cellpose count from an earlier ReRx check, which is independent of Jenna's file but is not ground truth.</li>
 <li>F1 counts one-to-one object matches at IoU 0.5. Dice measures how much the two foreground masks overlap, and ignores how objects split.</li>
 </ul></div>
@@ -97,7 +97,7 @@ On the held-out plates, F1 is {auto_held["nuclei_f1"]:.2f}.
 With <code>object_size="off"</code> it finds {auto_off["nuclei_mean_count"]:.0f} nuclei ({_pct(auto_off["nuclei_signed_pct"], 0)}), and F1 drops to {auto_off["nuclei_f1"]:.2f}.</p>
 <p>The earlier autoseg cannot match the cells. Every version with propagation scores F1 below 0.15.
 On the original pipeline, switching to Watershed - Gradient and turning on the log transform together lifts cell F1 to {ablate_cells["cells_f1"]:.2f}.</p>
-<p>cp-anywhere 0.0.7 can match them, if it sees her labels. Seeded from the original file and fit to her labels, it reaches nuclei F1 {seeded_fit7["nuclei_f1"]:.2f} and cells F1 {seeded_fit7["cells_f1"]:.2f}. Real CellProfiler running the exported file gives {real_fit7["nuclei_f1"]:.2f} and {real_fit7["cells_f1"]:.2f}.
+<p>cp-anywhere 0.0.8 can match them, if it sees her labels. Seeded from the original file and fit to her labels, it reaches nuclei F1 {seeded_fit7["nuclei_f1"]:.2f} and cells F1 {seeded_fit7["cells_f1"]:.2f}. Real CellProfiler running the exported file gives {real_fit7["nuclei_f1"]:.2f} and {real_fit7["cells_f1"]:.2f}.
 Blind, it still scores cells F1 {blind7["cells_f1"]:.2f}.</p>
 <p>On the dim wells of Plate 25, the exported file has an error of {fit25["dim"]["mae_pct"]:.1f}% in nuclei count against Cellpose, and Jenna's file has {jenna25["dim"]["mae_pct"]:.1f}%. The original pipeline with Otsu has {otsu25["dim"]["mae_pct"]:.0f}%.
 The critique sections list what is still wrong.</p>
@@ -254,7 +254,7 @@ Both searches try to match Jenna's cell mask. The score is foreground Dice, beca
         replay["cells_dice"]:.2f}.
 Wider ranges do not help.
 The cell method matters more than its settings.</p>
-<p>These rows come from the earlier cp-anywhere version. The section on 0.0.7 lists each gap and how 0.0.7 handles it.</p>
+<p>These rows come from the earlier cp-anywhere version. The section on 0.0.8 lists each gap and how 0.0.8 handles it.</p>
 """
 
     tuned = [
@@ -286,7 +286,7 @@ The cell method matters more than its settings.</p>
 Dataset preprints, as listed by the dataset: "Identification of potential treatments for COVID-19 through artificial intelligence-enabled phenomic analysis of human cells infected with SARS-CoV-2" and "Functional immune mapping with deep-learning enabled phenomics applied to immunomodulatory and COVID-19 drug discovery".</p>
 <p>CellProfiler: {html.escape(CELLPROFILER_CITATION)}</p>
 <p>Settings from <a href="https://github.com/WayScience/RxRx19a-reanalysis/pull/18">pull request 18</a>, head commit 719cf90. Repository base 3cca830.
-cp-anywhere: <a href="https://github.com/WayScience/cp-anywhere">WayScience/cp-anywhere</a>, versions 0.0.7 and the earlier commit above.
+cp-anywhere: <a href="https://github.com/WayScience/cp-anywhere">WayScience/cp-anywhere</a>, versions 0.0.8 and the earlier commit above.
 Cellpose: Stringer C, Wang T, Michaelos M, Pachitariu M. Cellpose: a generalist algorithm for cellular segmentation. Nature Methods 18, 100-106 (2021).
 Built {datetime.now(UTC).strftime("%Y-%m-%d")}.</p>
 """

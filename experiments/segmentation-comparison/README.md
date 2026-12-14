@@ -2,11 +2,11 @@
 
 This experiment compares two sets of CellProfiler segmentation settings.
 It measures how close cp-anywhere autosegment gets to the newer set.
-It does this for an earlier cp-anywhere commit and for the released 0.0.7.
-It also tests 0.0.7 on the dim wells of Plate 25.
+It does this for an earlier cp-anywhere commit and for the released 0.0.8.
+It also tests 0.0.8 on the dim wells of Plate 25.
 The spec is in `spec.yaml`.
 The [full comparison report](report/index.html) includes counts, overlap scores, and the Plate 25 results.
-The [built-in cp-anywhere 0.0.7 AutoSegment report](report/cp-anywhere-0.0.7-autosegment-seeded-fit.html) shows the seeded search that fit the reference masks.
+The [built-in cp-anywhere 0.0.8 AutoSegment report](report/cp-anywhere-0.0.8-autosegment-seeded-fit.html) shows the seeded search that fit the reference masks.
 For visual feedback, start with the [image review preview](report/segmentation-image-review-preview.png).
 Download the [standalone image review](report/segmentation-image-review.html) and open it in a browser to see the full page offline.
 
@@ -41,7 +41,7 @@ Use absolute paths for `<images>`, `<work>`, `<venv>`, and both checkouts.
 The work directory must not sit under a hidden folder, because the
 CellProfiler Images module skips hidden paths.
 
-The commands that use `<venv>/bin/python` need `cp-anywhere==0.0.7`,
+The commands that use `<venv>/bin/python` need `cp-anywhere==0.0.8`,
 NumPy, SciPy, tifffile, Pillow, and Matplotlib in that environment.
 The earlier-version run (step 3) needs a cp-anywhere checkout at commit
 `d0d0b16`, with its native extension built.
@@ -62,7 +62,7 @@ uv run python experiments/segmentation-comparison/run_cellprofiler.py \
         --source-root <images> --work-dir <work>
 )
 
-# 4. cp-anywhere 0.0.7: replays, searches, built-in report, export, and ladder.
+# 4. cp-anywhere 0.0.8: replays, searches, built-in report, export, and ladder.
 <venv>/bin/python experiments/segmentation-comparison/run_cpanywhere_v007.py \
     --source-root <images> --work-dir <work>
 
@@ -133,15 +133,15 @@ The figures adjust display contrast and add segmentation outlines to the crops.
 | `run_cellprofiler.py`          | Runs the two repository pipelines in the CellProfiler image    |
 | `run_cellprofiler_exported.py` | Runs one exported pipeline in the CellProfiler image           |
 | `run_cpanywhere.py`            | Earlier cp-anywhere commit: every variant, label images        |
-| `run_cpanywhere_v007.py`       | cp-anywhere 0.0.7: replays, searches, `write_cppipe`, ladder   |
+| `run_cpanywhere_v007.py`       | cp-anywhere 0.0.8: replays, searches, `write_cppipe`, ladder   |
 | `stability_v007.py`            | Repeats the searches for other seeds and trial counts          |
-| `run_plate25_v007.py`          | 0.0.7 searches on Plate 25, with and without Plate 25 in them  |
+| `run_plate25_v007.py`          | 0.0.8 searches on Plate 25, with and without Plate 25 in them  |
 | `floor_probe_plate25.py`       | Replays the original pipeline with one nuclei edit at a time   |
-| `score_v007.py`                | Fringe proxy and label loading for the 0.0.7 variants          |
+| `score_v007.py`                | Fringe proxy and label loading for the 0.0.8 variants          |
 | `score_plate25.py`             | Plate 25 error against the Cellpose counts                     |
 | `figure_v007.py`               | Draws outline crops for any set of methods                     |
 | `analysis.py`                  | Loads label images and scores them against the reference       |
 | `build_report.py`              | Draws figures and writes `report/index.html`                   |
 | `report_text.py`               | Prose for the earlier-version sections, checked by assertions  |
-| `report_v007.py`               | Tables and prose for 0.0.7 and Plate 25, checked by assertions |
+| `report_v007.py`               | Tables and prose for 0.0.8 and Plate 25, checked by assertions |
 | `common.py`                    | Shared helpers and the older F1 and Dice metrics               |

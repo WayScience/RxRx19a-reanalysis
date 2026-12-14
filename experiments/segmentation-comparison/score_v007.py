@@ -1,5 +1,5 @@
 """
-Score the cp-anywhere 0.0.7 retry, and check it against what Jenna cared about.
+Score the cp-anywhere 0.0.8 retry, and check it against what Jenna cared about.
 
 Jenna's notes in PR 18 give two goals:
 
@@ -13,7 +13,7 @@ Jenna's notes in PR 18 give two goals:
 
 Both are proxies, not ground truth. They need no labels.
 
-Run with the 0.0.7 environment::
+Run with the 0.0.8 environment::
 
     <venv>/bin/python score_v007.py --source-root <images> --work-dir <work>
 """

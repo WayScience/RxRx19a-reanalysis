@@ -61,23 +61,23 @@ LABELS = {
     "ladder_n2_size": "+ 12-60 px size limits",
     "ladder_c0_shipped": "propagation, shipped ranges",
     "ladder_c1_wide": "propagation, wider ranges",
-    "v7_replay_original": "0.0.7 replay of the original file",
-    "v7_replay_jenna": "0.0.7 replay of Jenna's file",
-    "v7_blind": "0.0.7 blind",
-    "v7_blind_policy": "0.0.7 blind, with her border and size rules",
-    "v7_fit": "0.0.7 fit to her labels, with her rules",
-    "v7_seeded_blind": "0.0.7 seeded from the original file, no labels",
-    "v7_seeded_fit": "0.0.7 seeded from the original file, fit to her labels",
+    "v7_replay_original": "0.0.8 replay of the original file",
+    "v7_replay_jenna": "0.0.8 replay of Jenna's file",
+    "v7_blind": "0.0.8 blind",
+    "v7_blind_policy": "0.0.8 blind, with her border and size rules",
+    "v7_fit": "0.0.8 fit to her labels, with her rules",
+    "v7_seeded_blind": "0.0.8 seeded from the original file, no labels",
+    "v7_seeded_fit": "0.0.8 seeded from the original file, fit to her labels",
     "cp_v7_seeded_fit": "Real CellProfiler running that exported file",
     "cp_original_otsu": "Real CellProfiler, original with Otsu (control)",
-    "p25_transfer_blind": "0.0.7 blind",
-    "p25_transfer_blind_policy": "0.0.7 blind, with her border and size rules",
-    "p25_transfer_fit": "0.0.7 fit to her labels, with her rules",
-    "p25_transfer_seeded_blind": "0.0.7 seeded, no labels",
-    "p25_transfer_seeded_fit": "0.0.7 seeded, fit to her labels (same settings, in cp-anywhere)",
-    "p25_all_blind": "0.0.7 blind",
-    "p25_all_seeded_blind": "0.0.7 seeded, no labels",
-    "p25_all_seeded_fit": "0.0.7 seeded, fit to her labels",
+    "p25_transfer_blind": "0.0.8 blind",
+    "p25_transfer_blind_policy": "0.0.8 blind, with her border and size rules",
+    "p25_transfer_fit": "0.0.8 fit to her labels, with her rules",
+    "p25_transfer_seeded_blind": "0.0.8 seeded, no labels",
+    "p25_transfer_seeded_fit": "0.0.8 seeded, fit to her labels (same settings, in cp-anywhere)",
+    "p25_all_blind": "0.0.8 blind",
+    "p25_all_seeded_blind": "0.0.8 seeded, no labels",
+    "p25_all_seeded_fit": "0.0.8 seeded, fit to her labels",
 }
 V7_METHODS = [
     "v7_replay_original",
@@ -388,7 +388,7 @@ def plate25_figure(p25, path) -> None:  # noqa: ANN001
             linestyle="none",
             label=LABELS[method]
             if method != "p25_all_blind"
-            else "0.0.7 blind, Plate 25 in the search",
+            else "0.0.8 blind, Plate 25 in the search",
         )
     ax.set_xticks(x)
     ax.set_xticklabels(
@@ -539,7 +539,7 @@ def package_sources() -> dict[str, str]:
         "quality": locate(
             repo,
             "cp_anywhere/cppipe.py",
-            "MeasureImageQuality intensity and threshold metrics are not supported",
+            "One `Select a thresholding method` group of `MeasureImageQuality`",
         ),
     }
 
@@ -629,9 +629,9 @@ def main() -> None:  # noqa: PLR0915
     v7_columns = [
         ("cp_jenna", "Jenna (CellProfiler)"),
         ("cp_original", "Original (CellProfiler)"),
-        ("v7_blind", "0.0.7 blind"),
-        ("v7_seeded_blind", "0.0.7 seeded, no labels"),
-        ("cp_v7_seeded_fit", "0.0.7 seeded + labels (CellProfiler)"),
+        ("v7_blind", "0.0.8 blind"),
+        ("v7_seeded_blind", "0.0.8 seeded, no labels"),
+        ("cp_v7_seeded_fit", "0.0.8 seeded + labels (CellProfiler)"),
     ]
     for site_id in chosen:
         row = next(r for r in sites if r["site_id"] == site_id)
@@ -665,15 +665,15 @@ def main() -> None:  # noqa: PLR0915
             ("cp_original_otsu", "Original + Otsu (CellProfiler)"),
             ("cp_original", "Original (CellProfiler)"),
             ("cp_jenna", "Jenna (CellProfiler)"),
-            ("cp_v7_seeded_fit", "0.0.7 seeded + labels (CellProfiler)"),
-            ("p25_transfer_blind", "0.0.7 blind, not tuned on Plate 25"),
+            ("cp_v7_seeded_fit", "0.0.8 seeded + labels (CellProfiler)"),
+            ("p25_transfer_blind", "0.0.8 blind, not tuned on Plate 25"),
         ],
         out / "figures" / "plate25_example.png",
     )
 
     for name in ("autoseg", "autoseg_size_off"):
         shutil.copy(work / f"{name}_report.html", out / f"{name}_report.html")
-    native_report = "cp-anywhere-0.0.7-autosegment-seeded-fit.html"
+    native_report = f"cp-anywhere-{version('cp-anywhere')}-autosegment-seeded-fit.html"
     shutil.copy(work / native_report, out / native_report)
     shutil.copy(
         work / "pipelines" / "v7_seeded_fit.cppipe", out / "v7_seeded_fit.cppipe"
@@ -705,8 +705,8 @@ def main() -> None:  # noqa: PLR0915
         for s in chosen
     )
     v7_figure_blocks = "".join(
-        f'<figure><img src="figures/v7_example_{esc(s)}.png" alt="0.0.7 outlines for {esc(s)}">'
-        f"<figcaption>{esc(s)}: the same crop for Jenna's file, the original file, and three 0.0.7 results. "
+        f'<figure><img src="figures/v7_example_{esc(s)}.png" alt="0.0.8 outlines for {esc(s)}">'
+        f"<figcaption>{esc(s)}: the same crop for Jenna's file, the original file, and three 0.0.8 results. "
         "Static crops from the real images.</figcaption></figure>"
         for s in chosen
     )
@@ -720,16 +720,16 @@ def main() -> None:  # noqa: PLR0915
 <section><h2>What Jenna changed</h2>{text["changes_intro"]}{changes_table(changes)}{text["changes_outro"]}</section>
 <section><h2>Results on {len(sites)} sites</h2>{text["results_intro"]}
 {results_table(scores, GROUPS)}{text["results_outro"]}
-<figure><img src="figures/counts_nuclei.png" alt="Nuclei per site"><figcaption>Nuclei per site, for the earlier autoseg and for 0.0.7. Static figure; sites are grouped by plate.</figcaption></figure>
+<figure><img src="figures/counts_nuclei.png" alt="Nuclei per site"><figcaption>Nuclei per site, for the earlier autoseg and for 0.0.8. Static figure; sites are grouped by plate.</figcaption></figure>
 <figure><img src="figures/counts_cells.png" alt="Cells per site"><figcaption>Cells per site. Static figure.</figcaption></figure>
 </section>
 <section><h2>Which of Jenna's edits moves the counts</h2>{text["ablation"]}</section>
 <section><h2>Example images, earlier autoseg</h2>{text["examples_intro"]}{figure_blocks}</section>
 <section><h2>How close the earlier autoseg gets</h2>{text["ladders"]}
 <h3>Tuned versus held-out plates</h3>{split_table(scores, ["autoseg", "autoseg_size_off", "guided_shipped", "replay_jenna"])}{text["split_note"]}</section>
-<section><h2>What cp-anywhere 0.0.7 added</h2>{text7["gaps"]}</section>
-<section><h2>cp-anywhere 0.0.7 on the same {len(sites)} sites</h2>{text7["retry"]}
-<p><a href="{native_report}">Built-in cp-anywhere 0.0.7 AutoSegment report</a> for the seeded search that fit the reference masks. This is separate from the ReRx comparison.</p>
+<section><h2>What cp-anywhere 0.0.8 added</h2>{text7["gaps"]}</section>
+<section><h2>cp-anywhere 0.0.8 on the same {len(sites)} sites</h2>{text7["retry"]}
+<p><a href="{native_report}">Built-in cp-anywhere 0.0.8 AutoSegment report</a> for the seeded search that fit the reference masks. This is separate from the ReRx comparison.</p>
 <h3>Example images</h3>
 <p>These are the same three held-out sites as before. I looked at all three by eye.
 In each, the seeded and fit column looks like Jenna's column in both rows.

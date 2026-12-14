@@ -6,7 +6,7 @@ description: |
   pipeline. Compare the original settings with the new ones on a small
   fixed sample of RxRx19a sites, then measure how close cp-anywhere
   autosegment gets to the new settings. Do this for an earlier cp-anywhere
-  commit and for the released 0.0.7. Then test 0.0.7 on the dim wells of
+  commit and for the released 0.0.8. Then test 0.0.8 on the dim wells of
   HRCE-1 Plate 25, against independent Cellpose counts. The result is a
   static report of object counts, overlap with the reference, error on the
   dim wells, and example images.
@@ -63,12 +63,12 @@ decisions:
         description: >
           autosegment.auto with object_size set to off
       cp_anywhere_007:
-        label: cp-anywhere 0.0.7
+        label: cp-anywhere 0.0.8
         description: >
           The released package. Replays run with the lower-resolution maxima
           option on. autosegment.auto can search cell and threshold methods.
   search_inputs:
-    label: What the 0.0.7 search is told
+    label: What the 0.0.8 search is told
     rationale: |
       A search that sees no labels shows what a user gets by default. A
       search that sees Jenna's labels shows the best match it can reach.
@@ -136,7 +136,7 @@ outputs:
     decisions: [segmentation_settings, segmenter, search_inputs, evidence_sites]
     description: >
       report/index.html with tables, per-site count figures, example
-      images, the 0.0.7 retry with a critique against Jenna's goals, the
+      images, the 0.0.8 retry with a critique against Jenna's goals, the
       seed and trial-count tests, and the Plate 25 dim-well test.
 
 universes:
@@ -164,19 +164,19 @@ universes:
     decisions:
       segmenter: autoseg_size_off
   v007-blind-sixteen:
-    description: cp-anywhere 0.0.7, blind, on the 16 earlier sites
+    description: cp-anywhere 0.0.8, blind, on the 16 earlier sites
     decisions:
       segmenter: cp_anywhere_007
       search_inputs: blind
       evidence_sites: sixteen_sites
   v007-seeded-fit-sixteen:
-    description: cp-anywhere 0.0.7, seeded and fit, on the 16 earlier sites
+    description: cp-anywhere 0.0.8, seeded and fit, on the 16 earlier sites
     decisions:
       segmenter: cp_anywhere_007
       search_inputs: seeded_fit
       evidence_sites: sixteen_sites
   v007-blind-plate25:
-    description: cp-anywhere 0.0.7, blind, with Plate 25 in the search
+    description: cp-anywhere 0.0.8, blind, with Plate 25 in the search
     decisions:
       segmenter: cp_anywhere_007
       search_inputs: blind

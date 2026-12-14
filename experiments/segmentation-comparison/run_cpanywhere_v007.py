@@ -1,5 +1,5 @@
 """
-Retry the comparison with the released cp-anywhere 0.0.7.
+Retry the comparison with the released cp-anywhere 0.0.8.
 
 Labels go to ``<work-dir>/cpanywhere/<variant>/<site_id>.npz``. Variants:
 
@@ -20,7 +20,7 @@ Labels go to ``<work-dir>/cpanywhere/<variant>/<site_id>.npz``. Variants:
     ``write_cppipe`` saves the result, and a later step runs that file in
     real CellProfiler.
 
-Run it with the 0.0.7 environment (``uv pip install cp-anywhere==0.0.7``)::
+Run it with the 0.0.8 environment (``uv pip install cp-anywhere==0.0.8``)::
 
     <venv>/bin/python run_cpanywhere_v007.py --source-root <images> --work-dir <work>
 """
@@ -154,14 +154,14 @@ def main() -> None:  # noqa: C901, PLR0915
             continue
         t0 = time.time()
         try:
-            # The whole file fails to import (MeasureImageQuality metrics), so
-            # keep the Identify modules. The settings are not edited.
+            # Keep only the Identify modules, which are what the replays need.
+            # The settings are not edited.
             variant = work / "pipelines" / "variants" / f"{name}.cppipe"
             variant.parent.mkdir(parents=True, exist_ok=True)
             variant.write_text(identify_only(path.read_text()))
             pipeline = cp.load_pipeline(variant)
             for row in sites:
-                primary, secondary, _ = pipeline.run(images[row["site_id"]])
+                primary, secondary, _ = pipeline.run(floats[row["site_id"]])
                 save_labels(
                     out_root / name,
                     row["site_id"],
@@ -255,7 +255,9 @@ def main() -> None:  # noqa: C901, PLR0915
             print("wrote", out, flush=True)
         except Exception as exc:
             fail("v7_seeded_fit_write", exc)
-        seeded.report(work / "cp-anywhere-0.0.7-autosegment-seeded-fit.html")
+        seeded.report(
+            work / f"cp-anywhere-{version('cp-anywhere')}-autosegment-seeded-fit.html"
+        )
 
     # 5. Capability ladder on the blind selection (no policy yet), so the
     # border and size stages have something to change.

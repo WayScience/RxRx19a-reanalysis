@@ -1,20 +1,20 @@
 """
-Plate 25 test: does cp-anywhere 0.0.7 bring back the dim-well over-segmentation?
+Plate 25 test: does cp-anywhere 0.0.8 bring back the dim-well over-segmentation?
 
 HRCE-1 Plate 25 has two dim wells (AA08, E08). ReRx's own check found that
 CellProfiler with Otsu found 3 to 7 times the Cellpose count there, and that
-Robust Background fixed it. This script applies 0.0.7 to those sites in two
+Robust Background fixed it. This script applies 0.0.8 to those sites in two
 ways.
 
 Transfer (``p25_transfer_*``)
-    Settings that 0.0.7 chose on the 16 earlier sites (plates 2, 5, 19, 22),
+    Settings that 0.0.8 chose on the 16 earlier sites (plates 2, 5, 19, 22),
     applied unchanged to the 24 Plate 25 sites. None of these sites was seen.
 Evidence (``p25_all_*``)
     The search sees all 40 sites, Plate 25 included. Same options as before.
 
 Labels go to ``<work-dir>/cpanywhere/<variant>/<site_id>.npz``.
 
-Run with the 0.0.7 environment::
+Run with the 0.0.8 environment::
 
     <venv>/bin/python run_plate25_v007.py --source-root <images> --work-dir <work>
 """
@@ -70,7 +70,6 @@ def main() -> None:  # noqa: C901, PLR0915
             for r in rows
         }
 
-    images25 = {r["site_id"]: load_channels(args.source_root, r) for r in sites25}
     f16, f25 = floats_of(sites16), floats_of(sites25)
     f40 = {**f16, **f25}
     rows40 = sites16 + sites25
@@ -113,7 +112,7 @@ def main() -> None:  # noqa: C901, PLR0915
             variant.write_text(identify_only(path.read_text()))
             pipeline = cp.load_pipeline(variant)
             for row in sites25:
-                primary, secondary, _ = pipeline.run(images25[row["site_id"]])
+                primary, secondary, _ = pipeline.run(f25[row["site_id"]])
                 save_labels(
                     out_root / name,
                     row["site_id"],

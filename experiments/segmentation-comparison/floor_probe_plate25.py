@@ -6,7 +6,7 @@ at a time, then counts nuclei on the 24 Plate 25 sites and compares with the
 Cellpose counts that ReRx saved (``plate25_cellpose_counts.csv``). A replay of
 the Otsu control must match real CellProfiler first. The report asserts that.
 
-Run with the 0.0.7 environment::
+Run with the 0.0.8 environment::
 
     <venv>/bin/python floor_probe_plate25.py --source-root <images> --work-dir <work>
 """
@@ -82,7 +82,13 @@ def main() -> None:
 
     rows = read_sites(args.sites)
     cellpose = read_cellpose_counts(HERE / "plate25_cellpose_counts.csv")
-    images = {r["site_id"]: load_channels(args.source_root, r) for r in rows}
+    images = {
+        r["site_id"]: {
+            n: a.astype(np.float32) / 255.0
+            for n, a in load_channels(args.source_root, r).items()
+        }
+        for r in rows
+    }
     base = identify_only(ORIGINAL.read_text())
     folder = args.work_dir / "pipelines" / "variants"
     folder.mkdir(parents=True, exist_ok=True)

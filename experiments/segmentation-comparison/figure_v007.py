@@ -1,10 +1,10 @@
 """
-Draw example crops for the cp-anywhere 0.0.7 retry.
+Draw example crops for the cp-anywhere 0.0.8 retry.
 
 Cyan outlines are nuclei on the DNA channel. Yellow outlines are cells on the
 Actin channel. Every column shows the same 256 px crop of one held-out site.
 
-Run with the 0.0.7 environment::
+Run with the 0.0.8 environment::
 
     <venv>/bin/python figure_v007.py --source-root <images> --work-dir <work> \
         --out <folder>
@@ -25,9 +25,9 @@ CROP = 256
 DEFAULT_COLUMNS = [
     ("cp_original", "Original (CellProfiler)"),
     ("cp_jenna", "Jenna (CellProfiler)"),
-    ("v7_blind", "0.0.7 blind"),
-    ("v7_seeded_blind", "0.0.7 seeded, no reference"),
-    ("v7_seeded_fit", "0.0.7 seeded + Jenna labels"),
+    ("v7_blind", "0.0.8 blind"),
+    ("v7_seeded_blind", "0.0.8 seeded, no reference"),
+    ("v7_seeded_fit", "0.0.8 seeded + Jenna labels"),
 ]
 
 

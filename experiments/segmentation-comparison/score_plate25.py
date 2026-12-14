@@ -8,7 +8,7 @@ them. The headline number is the mean absolute percent error of the nuclei
 count against Cellpose, over all sites, over the dim wells, and over the
 normal wells.
 
-Run with the 0.0.7 environment::
+Run with the 0.0.8 environment::
 
     <venv>/bin/python score_plate25.py --source-root <images> --work-dir <work> \
         --methods cp_original cp_jenna p25_transfer_blind

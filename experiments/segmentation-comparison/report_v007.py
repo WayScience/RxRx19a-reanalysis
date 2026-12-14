@@ -1,4 +1,4 @@
-"""Report sections for the cp-anywhere 0.0.7 retry and the Plate 25 test.
+"""Report sections for the cp-anywhere 0.0.8 retry and the Plate 25 test.
 
 Every number comes from the saved scores. Each sentence that states a result is
 backed by an assertion, so the build fails when the data stop supporting it.
@@ -57,7 +57,7 @@ def settings_table(
     changes_jenna: list[tuple[str, str, str, str]],
     changes_v7: list[tuple[str, str, str, str]],
 ) -> tuple[str, dict[tuple[str, str], tuple[str, str, str]]]:
-    """Original, Jenna and 0.0.7 values for every Identify setting that differs."""
+    """Original, Jenna and 0.0.8 values for every Identify setting that differs."""
     values: dict[tuple[str, str], list[str]] = {}
     for module, key, old, new in changes_jenna:
         if not key.startswith("notes"):
@@ -81,7 +81,7 @@ def settings_table(
             ]
         )
     table = _table(
-        ["Module", "Setting", "Original", "Jenna", "0.0.7 seeded + labels"],
+        ["Module", "Setting", "Original", "Jenna", "0.0.8 seeded + labels"],
         rows,
         numeric_from=99,
     )
@@ -94,7 +94,7 @@ def v7_table(
     methods: list[tuple[str, str]],
     validation: dict[str, set[str]],
 ) -> str:
-    """The 16-site results of the 0.0.7 variants next to the references."""
+    """The 16-site results of the 0.0.8 variants next to the references."""
     header = [
         "Method",
         "Nuclei<br>mean",
@@ -240,7 +240,7 @@ def stability_table(runs: list[dict], vary: str) -> str:
 
 
 def gaps_table(sources: dict[str, str]) -> str:
-    """What the earlier version could not do, and what 0.0.7 does."""
+    """What the earlier version could not do, and what 0.0.8 does."""
     rows = [
         [
             "Cell method",
@@ -285,10 +285,10 @@ def gaps_table(sources: dict[str, str]) -> str:
         [
             "Import of a whole pipeline file",
             "Failed on SaveImages and on MeasureImageQuality",
-            f"SaveImages loads now. MeasureImageQuality still fails (<code>{esc(sources['quality'])}</code>)",
+            f"Both PR #18 pipeline files load whole, including MeasureImageQuality (<code>{esc(sources['quality'])}</code>)",
         ],
     ]
-    return _table(["Capability", "Earlier version", "0.0.7"], rows, numeric_from=99)
+    return _table(["Capability", "Earlier version", "0.0.8"], rows, numeric_from=99)
 
 
 def sections(  # noqa: PLR0913, PLR0915
@@ -517,42 +517,42 @@ def sections(  # noqa: PLR0913, PLR0915
             stats["cp_v7_seeded_fit"],
         ),
         (
-            "0.0.7 settings chosen on the 16 earlier sites",
+            "0.0.8 settings chosen on the 16 earlier sites",
             labels["p25_transfer_blind"],
             stats["p25_transfer_blind"],
         ),
         (
-            "0.0.7 settings chosen on the 16 earlier sites",
+            "0.0.8 settings chosen on the 16 earlier sites",
             labels["p25_transfer_blind_policy"],
             stats["p25_transfer_blind_policy"],
         ),
         (
-            "0.0.7 settings chosen on the 16 earlier sites",
+            "0.0.8 settings chosen on the 16 earlier sites",
             labels["p25_transfer_fit"],
             stats["p25_transfer_fit"],
         ),
         (
-            "0.0.7 settings chosen on the 16 earlier sites",
+            "0.0.8 settings chosen on the 16 earlier sites",
             labels["p25_transfer_seeded_blind"],
             stats["p25_transfer_seeded_blind"],
         ),
         (
-            "0.0.7 settings chosen on the 16 earlier sites",
+            "0.0.8 settings chosen on the 16 earlier sites",
             labels["p25_transfer_seeded_fit"],
             stats["p25_transfer_seeded_fit"],
         ),
         (
-            "0.0.7 with Plate 25 in the search",
+            "0.0.8 with Plate 25 in the search",
             labels["p25_all_blind"],
             stats["p25_all_blind"],
         ),
         (
-            "0.0.7 with Plate 25 in the search",
+            "0.0.8 with Plate 25 in the search",
             labels["p25_all_seeded_blind"],
             stats["p25_all_seeded_blind"],
         ),
         (
-            "0.0.7 with Plate 25 in the search",
+            "0.0.8 with Plate 25 in the search",
             labels["p25_all_seeded_fit"],
             stats["p25_all_seeded_fit"],
         ),
@@ -561,8 +561,8 @@ def sections(  # noqa: PLR0913, PLR0915
     # ---- Prose.
     gaps = f"""
 <p>The earlier version of autoseg lacked several options. Jenna's file uses most of them.
-cp-anywhere 0.0.7 adds them. The table lists each gap and where 0.0.7 handles it.
-The line numbers refer to the installed 0.0.7 package.</p>
+cp-anywhere 0.0.8 adds them. The table lists each gap and where 0.0.8 handles it.
+The line numbers refer to the installed 0.0.8 package.</p>
 {gaps_table(sources)}
 <p>The replay of Jenna's file now matches real CellProfiler without edits to the Identify settings.
 Against real CellProfiler on the same file, nuclei F1 is {r_jenna["nuclei_f1"]:.2f} and cells F1 is {r_jenna["cells_f1"]:.2f}.
@@ -571,7 +571,7 @@ Both replays ran with the low-resolution maxima option on, as in the files.</p>
 """
 
     retry = f"""
-<p>This section runs the same {ref["n_sites"]} sites again with the released 0.0.7 package.
+<p>This section runs the same {ref["n_sites"]} sites again with the released 0.0.8 package.
 Every search uses {summary["trials"]} trials and seed {summary["seed"]}.
 The five searches differ in what they are told.</p>
 <ul>
@@ -600,7 +600,7 @@ Nuclei F1 is {blind["nuclei_f1"]:.2f}, a little above the earlier version's {ear
 {settings_html}
 <h3>Critique against what Jenna set out to do</h3>
 <p>Her notes in the file give two goals. Nuclei must not include the perinuclear bleedthrough in the DNA channel. Cells must cover the F-actin signal, especially for isolated cells.
-Read against those goals, the 0.0.7 results leave these problems.</p>
+Read against those goals, the 0.0.8 results leave these problems.</p>
 <ol>
 <li><strong>It matches her output, not her reasoning.</strong> The fit is circular, because her labels are the score.
 It picks Minimum Cross-Entropy, not Robust Background, and a different correction factor.
@@ -630,7 +630,7 @@ One run does not tell a user whether more trials would change the answer.</p>
     plate25 = f"""
 <p>HRCE-1 Plate 25 has two dim wells, AA08 and E08. ReRx found earlier that CellProfiler with Otsu finds three to seven times the Cellpose count there.
 Robust Background fixed it, and that is why the original pipeline uses it.
-This section asks whether the 0.0.7 settings bring the failure back.</p>
+This section asks whether the 0.0.8 settings bring the failure back.</p>
 <div class="box">
 <p><strong>Read this first.</strong></p>
 <ul>
@@ -680,7 +680,7 @@ No site in this test is dimmer than AA08 and E08, so this report cannot say wher
 <li><strong>Let a user pin the threshold floor or method.</strong> Blind autoseg found a good floor when Plate 25 was in its evidence. Seeded without labels did not, even with Plate 25 in its evidence.</li>
 <li><strong>Rewrite the notes of changed modules in <code>write_cppipe</code>.</strong> Record the old and new value, the score, the version and the seed. The exported file now carries notes that describe settings it no longer has.</li>
 <li><strong>Report how much the answer changes with the number of trials</strong>, as the second table above does. One run gives no sign of it. The seed made no difference in these searches.</li>
-<li><strong>Import whole pipeline files.</strong> MeasureImageQuality still fails (<code>{esc(sources["quality"])}</code>).</li>
+<li><strong>Replay whole pipeline files.</strong> Both PR #18 files load whole in this version. The replays here still keep only the Identify modules.</li>
 <li><strong>Label crops by hand.</strong> About 20 crops would show whether Jenna's settings are more accurate, and not only different. The same crops would show whether the exported pipeline is closer to the cells or only to her output.</li>
 <li><strong>Test a dimmer field.</strong> Plate 25 is the dimmest known set. A field dimmer than AA08 would test the floor.</li>
 </ul>
@@ -692,7 +692,7 @@ No site in this test is dimmer than AA08 and E08, so this report cannot say wher
 <li>The seed test used seeds {", ".join(str(s) for s in sorted({r["seed"] for r in runs}))}. The trial test used {", ".join(str(t) for t in trial_counts)} trials.</li>
 <li>Searches that have a reference score nuclei by F1 and cells by foreground Dice. Searches without a reference use the ranking described in the critique above.</li>
 <li>With Plate 25 in the search, one half of the plates held {len(p25_summary["variants"]["p25_all_blind"]["tuning_ids"])} sites and the other held {len(p25_summary["variants"]["p25_all_blind"]["validation_ids"])}, because the split is by whole plate.</li>
-<li>The cp-anywhere examples and tables replay with Identify modules only. The whole file cannot import yet.</li>
+<li>The cp-anywhere examples and tables replay with Identify modules only. The whole files load in this version, but these replays keep only the Identify modules.</li>
 </ul>
 """
     return {
