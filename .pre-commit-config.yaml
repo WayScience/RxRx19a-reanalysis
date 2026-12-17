@@ -27,7 +27,8 @@ repos:
               .*\.lock |
               .*\.csv |
               .*\.cff |
-              .*\.ipynb
+              .*\.ipynb |
+              experiments/segmentation-comparison/report/segmentation-image-review\.html
           )$
 -   repo: https://github.com/executablebooks/mdformat
     rev: 1.0.0

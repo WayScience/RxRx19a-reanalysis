@@ -1,0 +1,17 @@
+experiment,plate,well,site,disease_condition
+HRCE-1,22,S32,2,Mock
+HRCE-1,22,F24,3,Mock
+HRCE-1,22,Z14,2,Active SARS-CoV-2
+HRCE-1,22,I20,3,Active SARS-CoV-2
+HRCE-1,2,R08,1,Mock
+HRCE-1,2,Q24,1,Mock
+HRCE-1,2,P07,4,Active SARS-CoV-2
+HRCE-1,2,H20,3,Active SARS-CoV-2
+HRCE-2,19,T32,1,Mock
+HRCE-2,19,H16,3,Mock
+HRCE-2,19,AE11,4,Active SARS-CoV-2
+HRCE-2,19,F02,3,Active SARS-CoV-2
+HRCE-2,5,R16,2,Mock
+HRCE-2,5,Q08,4,Mock
+HRCE-2,5,E37,1,Active SARS-CoV-2
+HRCE-2,5,Z44,2,Active SARS-CoV-2

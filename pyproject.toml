@@ -105,6 +105,10 @@ select = [
 ignore = [ "PLC0415" ]
 # Ignore `F401` (unused imports) for `__init__.py` file
 per-file-ignores."__init__.py" = [ "F401" ]
+# The report builders write HTML as long prose strings; wrapping them hurts reading.
+per-file-ignores."experiments/segmentation-comparison/build_report.py" = [ "E501" ]
+per-file-ignores."experiments/segmentation-comparison/report_text.py" = [ "E501" ]
+per-file-ignores."experiments/segmentation-comparison/report_v007.py" = [ "E501" ]
 # Tests favor readable literal assertions over named constants, and mock
 # callback signatures don't need full type annotations.
 per-file-ignores."tests/*.py" = [ "ANN001", "ANN202", "PLR2004" ]

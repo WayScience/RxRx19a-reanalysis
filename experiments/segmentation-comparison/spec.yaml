@@ -1,0 +1,183 @@
+version: "1.0"
+name: Segmentation settings comparison
+
+description: |
+  Pull request 18 changes the Identify module settings in the CellProfiler
+  pipeline. Compare the original settings with the new ones on a small
+  fixed sample of RxRx19a sites, then measure how close cp-anywhere
+  autosegment gets to the new settings. Do this for an earlier cp-anywhere
+  commit and for the released 0.0.8. Then test 0.0.8 on the dim wells of
+  HRCE-1 Plate 25, against independent Cellpose counts. The result is a
+  static report of object counts, overlap with the reference, error on the
+  dim wells, and example images.
+
+decisions:
+  segmentation_settings:
+    label: Segmentation settings
+    rationale: |
+      The original settings over-segment the DNA channel into the
+      perinuclear bleedthrough and cover only part of the F-actin signal
+      (see the notes in the pull request 18 pipeline). The new settings
+      raise the threshold correction and floor, declump by Shape, and find
+      cells by Watershed - Gradient. This report measures how large the
+      change is. It does not decide which settings are more accurate,
+      because no hand labels exist.
+    default: original
+    options:
+      original:
+        label: Original settings
+        description: >
+          pipelines/rxrx19a.cppipe on the main branch
+      jenna:
+        label: Jenna's settings
+        description: >
+          pipelines/rxrx19a_updated.cppipe from pull request 18, copied to
+          experiments/segmentation-comparison/pipelines/
+  segmenter:
+    label: Segmenter
+    rationale: |
+      Real CellProfiler is the reference. cp-anywhere replays the same
+      files to show that its results match, and autosegment shows how
+      close an automatic search gets with no knowledge of the reference.
+      The size-aware default of autosegment is compared with
+      object_size=off, which is how it behaved before it learned object
+      size.
+    default: cellprofiler
+    options:
+      cellprofiler:
+        label: CellProfiler 4.2.8
+        description: >
+          The official container, Identify modules and mask saving only
+      cp_anywhere_replay:
+        label: cp-anywhere replay
+        description: >
+          cp-anywhere runs the Identify modules of the cppipe file, with
+          the lower-resolution maxima option off
+      autoseg_size_aware:
+        label: autosegment, size-aware
+        description: >
+          autosegment.auto with the pixel size given, so it estimates the
+          nucleus size
+      autoseg_size_off:
+        label: autosegment, size off
+        description: >
+          autosegment.auto with object_size set to off
+      cp_anywhere_007:
+        label: cp-anywhere 0.0.8
+        description: >
+          The released package. Replays run with the lower-resolution maxima
+          option on. autosegment.auto can search cell and threshold methods.
+  search_inputs:
+    label: What the 0.0.8 search is told
+    rationale: |
+      A search that sees no labels shows what a user gets by default. A
+      search that sees Jenna's labels shows the best match it can reach.
+      Border and size rules are policy, so they are given and not searched.
+    default: blind
+    options:
+      blind:
+        label: Blind
+        description: >
+          autosegment.auto with its defaults and no labels
+      blind_with_rules:
+        label: Blind, with her rules
+        description: >
+          Adds the border rule and the 12 to 60 px size limits of Jenna's file
+      fit_to_labels:
+        label: Fit to her labels
+        description: >
+          Adds reference labels from real CellProfiler running her file
+      seeded:
+        label: Seeded, no labels
+        description: >
+          seed_cppipe is the original file, and no labels are given
+      seeded_fit:
+        label: Seeded and fit
+        description: >
+          seed_cppipe is the original file, with her labels. write_cppipe
+          saves the result for a real CellProfiler run.
+  evidence_sites:
+    label: Sites the search sees
+    rationale: |
+      Plate 25 has two dim wells. A search that never sees them can pick
+      settings that fail there. A search that sees them can learn a floor.
+    default: sixteen_sites
+    options:
+      sixteen_sites:
+        label: The 16 earlier sites
+        description: >
+          sites.csv, four HRCE plates, none of them dim
+      with_plate25:
+        label: The 16 sites and the 24 Plate 25 sites
+        description: >
+          sites.csv and sites_plate25.csv together
+
+outputs:
+  - id: object_counts
+    type: metric
+    decisions: [segmentation_settings, segmenter]
+    description: >
+      Mean nuclei and cell counts per site, and the mean difference from
+      the reference.
+  - id: overlap_with_reference
+    type: metric
+    decisions: [segmentation_settings, segmenter]
+    description: >
+      F1 of one-to-one object matches at IoU 0.5, and Dice of the
+      foreground masks, against CellProfiler with Jenna's settings.
+  - id: plate25_error
+    type: metric
+    decisions: [segmenter, search_inputs, evidence_sites]
+    description: >
+      Mean absolute percent error of the nuclei count against the Cellpose
+      count, on all, dim and normal Plate 25 wells.
+  - id: report
+    type: report
+    decisions: [segmentation_settings, segmenter, search_inputs, evidence_sites]
+    description: >
+      report/index.html with tables, per-site count figures, example
+      images, the 0.0.8 retry with a critique against Jenna's goals, the
+      seed and trial-count tests, and the Plate 25 dim-well test.
+
+universes:
+  cellprofiler-original:
+    description: Real CellProfiler with the original settings
+    decisions:
+      segmentation_settings: original
+      segmenter: cellprofiler
+  cellprofiler-jenna:
+    description: Real CellProfiler with Jenna's settings (the reference)
+    decisions:
+      segmentation_settings: jenna
+      segmenter: cellprofiler
+  replay-jenna:
+    description: cp-anywhere replay of Jenna's settings
+    decisions:
+      segmentation_settings: jenna
+      segmenter: cp_anywhere_replay
+  autoseg-size-aware:
+    description: autosegment.auto with object size estimated
+    decisions:
+      segmenter: autoseg_size_aware
+  autoseg-size-off:
+    description: autosegment.auto with object size off
+    decisions:
+      segmenter: autoseg_size_off
+  v007-blind-sixteen:
+    description: cp-anywhere 0.0.8, blind, on the 16 earlier sites
+    decisions:
+      segmenter: cp_anywhere_007
+      search_inputs: blind
+      evidence_sites: sixteen_sites
+  v007-seeded-fit-sixteen:
+    description: cp-anywhere 0.0.8, seeded and fit, on the 16 earlier sites
+    decisions:
+      segmenter: cp_anywhere_007
+      search_inputs: seeded_fit
+      evidence_sites: sixteen_sites
+  v007-blind-plate25:
+    description: cp-anywhere 0.0.8, blind, with Plate 25 in the search
+    decisions:
+      segmenter: cp_anywhere_007
+      search_inputs: blind
+      evidence_sites: with_plate25
