@@ -1,0 +1,25 @@
+experiment,plate,well,site,disease_condition
+HRCE-1,25,AA02,1,Active SARS-CoV-2
+HRCE-1,25,AA02,2,Active SARS-CoV-2
+HRCE-1,25,AA02,3,Active SARS-CoV-2
+HRCE-1,25,AA02,4,Active SARS-CoV-2
+HRCE-1,25,AA09,1,Active SARS-CoV-2
+HRCE-1,25,AA09,2,Active SARS-CoV-2
+HRCE-1,25,AA09,3,Active SARS-CoV-2
+HRCE-1,25,AA09,4,Active SARS-CoV-2
+HRCE-1,25,AA08,1,UV Inactivated SARS-CoV-2
+HRCE-1,25,AA08,2,UV Inactivated SARS-CoV-2
+HRCE-1,25,AA08,3,UV Inactivated SARS-CoV-2
+HRCE-1,25,AA08,4,UV Inactivated SARS-CoV-2
+HRCE-1,25,AA16,1,UV Inactivated SARS-CoV-2
+HRCE-1,25,AA16,2,UV Inactivated SARS-CoV-2
+HRCE-1,25,AA16,3,UV Inactivated SARS-CoV-2
+HRCE-1,25,AA16,4,UV Inactivated SARS-CoV-2
+HRCE-1,25,E08,1,Mock
+HRCE-1,25,E08,2,Mock
+HRCE-1,25,E08,3,Mock
+HRCE-1,25,E08,4,Mock
+HRCE-1,25,E16,1,Mock
+HRCE-1,25,E16,2,Mock
+HRCE-1,25,E16,3,Mock
+HRCE-1,25,E16,4,Mock
