@@ -1,0 +1,1014 @@
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="./" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>RxRx19a reanalysis &#8212; ReRx  documentation</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="_static/styles/theme.css?digest=18bd87630a240e9c25be" rel="stylesheet" />
+<link href="_static/styles/pydata-sphinx-theme.css?digest=18bd87630a240e9c25be" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
+    <link rel="stylesheet" type="text/css" href="_static/custom.css" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="_static/scripts/fontawesome.js?digest=18bd87630a240e9c25be"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
+<link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
+
+    <script src="_static/documentation_options.js?v=5929fcd5"></script>
+    <script src="_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'index';</script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="next" title="Python API" href="python-api.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="color-scheme" content="light dark"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="" />
+  
+    
+    <script src="_static/searchtools.js"></script>
+    <script src="_static/language_data.js"></script>
+    <script src="searchindex.js"></script>
+  
+  </head>
+  <body data-default-mode="">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search the docs ..."
+         aria-label="Search the docs ..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button type="button" class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class=" navbar-header-items__start">
+    
+      <div class="navbar-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="#">
+  
+  
+  
+  
+  
+  
+    <p class="title logo__title">ReRx</p>
+  
+</a></div>
+    
+  </div>
+  
+  <div class=" navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="python-api.html">
+    Python API
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="segmentation-config-check.html">
+    Segmentation configuration check (pre-pipeline step)
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+        <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg fa-fw" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg fa-fw" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg fa-fw" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg fa-fw me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg fa-fw me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg fa-fw me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+      
+        <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/WayScience/RxRx19a-reanalysis" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+</ul></div>
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+        
+      
+      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar hide-on-wide">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="python-api.html">
+    Python API
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="segmentation-config-check.html">
+    Segmentation configuration check (pre-pipeline step)
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+          
+        
+      </div>
+    
+    
+    
+      <div class="sidebar-header-items__end">
+        
+          <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg fa-fw" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg fa-fw" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg fa-fw" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg fa-fw me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg fa-fw me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg fa-fw me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+        
+          <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/WayScience/RxRx19a-reanalysis" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+</ul></div>
+        
+      </div>
+    
+  </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none"></div>
+              
+              
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <!-- include contents from the root readme -->
+<section id="rxrx19a-reanalysis">
+<h1>RxRx19a reanalysis<a class="headerlink" href="#rxrx19a-reanalysis" title="Link to this heading">#</a></h1>
+<p>This repository reanalyzes RxRx19a images to ask whether treatments move
+SARS-CoV-2-infected cells toward a healthy appearance.
+The pipeline is specific to RxRx19a, though some parts can be reused with
+other datasets.</p>
+<p>🗂️ See the <a class="reference internal" href="#PROJECT_CARD.md"><span class="xref myst">project card</span></a> for a structured overview of this project’s design, biological materials, assay, imaging setup, and data locations.</p>
+<section id="latest-verified-production-results">
+<h2>Latest verified production results<a class="headerlink" href="#latest-verified-production-results" title="Link to this heading">#</a></h2>
+<p>As of October 28, 2026, the latest verified full run is
+<code class="docutils literal notranslate"><span class="pre">rxrx19a-full-20261015T223716Z-g83c9641</span></code>.
+Its results are on Alpine’s Active PetaLibrary storage (koala):</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>/pl/active/koala/ReRx/runs/rxrx19a-full-20261015T223716Z-g83c9641/
+</pre></div>
+</div>
+<p>Completion was verified on October 28, 2026 at 04:05 UTC:
+57 plates, all 12,768 planned shards, and 47,075,123 fused cell profiles.
+Nextflow and the final Slurm job (<code class="docutils literal notranslate"><span class="pre">34971985</span></code>) exited successfully.
+Important files and directories, relative to that results directory:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">profiles/fused/feature_selected/</span></code> — combined CellProfiler and MorphEm profiles, partitioned by experiment and plate.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">profiles/cellprofiler/feature_selected/</span></code> and <code class="docutils literal notranslate"><span class="pre">profiles/morphem/feature_selected/</span></code> — separate feature sets.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">crops/cells/</span></code> — single-cell JPEG crops stored in Parquet.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">catalog/run.ducklake</span></code> — SQL catalog pointing to the Parquet files in this run.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">run_summary.json</span></code> — per-plate processing, biological QC, and buscar outcomes.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">_SUCCESS</span></code> and <code class="docutils literal notranslate"><span class="pre">diagnostics/completion-verified-20261028T040528Z.json</span></code> — completion marker and independently checked counts.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">diagnostics/resume-*/</span></code> — recovery records, including deployed patches and source hashes.</p></li>
+</ul>
+<p>The run ID names the starting commit; reviewed recovery fixes were applied during the run and recorded under <code class="docutils literal notranslate"><span class="pre">diagnostics/</span></code>.
+Technical completion does not mean every plate passed biological QC or received buscar scores; consult <code class="docutils literal notranslate"><span class="pre">run_summary.json</span></code> before interpreting results.
+Keep these results in place: the catalog refers to their existing paths.
+Update this section only after a newer full run has a verified <code class="docutils literal notranslate"><span class="pre">_SUCCESS</span></code> marker and matching plate, shard, and row counts.</p>
+<section id="reports-and-current-findings">
+<h3>Reports and current findings<a class="headerlink" href="#reports-and-current-findings" title="Link to this heading">#</a></h3>
+<p>The <a class="reference internal" href="#reports/README.md"><span class="xref myst">report index</span></a> describes the existing HTML reports.
+Open the HTML files locally in a browser.
+These reports describe pilot runs and method checks, <strong>not the latest full production run</strong>:</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Report</p></th>
+<th class="head"><p>Scope</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><a class="reference internal" href="#reports/phenotypic_overview.html"><span class="xref myst">Phenotypic overview</span></a></p></td>
+<td><p>Pilot CellProfiler, MorphEm, and Recursion comparisons</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#reports/buscar_reversal.html"><span class="xref myst">Buscar reversal</span></a></p></td>
+<td><p>Pilot treatment scores calculated at the well level</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#reports/pipeline_run.html"><span class="xref myst">Pipeline health</span></a></p></td>
+<td><p>Processing and QC for <code class="docutils literal notranslate"><span class="pre">pilot-x8</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#reports/segmentation_check.html"><span class="xref myst">Segmentation check</span></a></p></td>
+<td><p>Sampled-image segmentation comparison</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#reports/decisions.html"><span class="xref myst">Method decisions</span></a></p></td>
+<td><p>Pipeline choices and checks that remain open</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>For the latest production run, use these files under the results directory above:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">run_summary.json</span></code> — combined processing and biological QC outcomes, with one entry per plate and profiler.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">qc/plates/&lt;plate_id&gt;.json</span></code> — detailed outcomes and skip reasons for each of the 57 plates.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">diagnostics/completion-verified-20261028T040528Z.json</span></code> — independently verified completion and dataset counts.</p></li>
+</ul>
+<p>The production counts and data contents are summarized in this README.
+A full-production HTML report has not been added to <code class="docutils literal notranslate"><span class="pre">reports/</span></code>.
+In particular, <code class="docutils literal notranslate"><span class="pre">pipeline_run.html</span></code> still describes <code class="docutils literal notranslate"><span class="pre">pilot-x8</span></code>.</p>
+<p>Technical processing succeeded, but this run has <strong>no buscar scores or signatures</strong>.
+The biological control-separation check failed for all 57 plates with both profilers, so <code class="docutils literal notranslate"><span class="pre">run_summary.json</span></code> records 114 skips.
+Those skips are documented outcomes, not missing processing jobs.
+They do not establish that treatments are ineffective or provide a production-wide treatment ranking.
+The pilot buscar report uses well-level aggregation, and its scores must not be presented as results from this full run.
+Recursion baseline comparisons and the pilot crop-review notebook are also absent from this full run.</p>
+</section>
+<section id="what-the-current-dataset-contains">
+<h3>What the current dataset contains<a class="headerlink" href="#what-the-current-dataset-contains" title="Link to this heading">#</a></h3>
+<p>The source is RxRx19a five-channel microscopy, with site and treatment annotations from Recursion’s metadata archive.
+The metadata contains 305,520 imaging sites across the HRCE-1, HRCE-2, VERO-1, and VERO-2 experiments.
+A site is one microscope field, not one cell.</p>
+<ul class="simple">
+<li><p><strong>CellProfiler profiles</strong> contain measurements of cell, nucleus, and cytoplasm shape, intensity, texture, and related properties.
+CytoTable joins the compartment measurements into one row per cell.</p></li>
+<li><p><strong>Cell crops</strong> contain five masked grayscale JPEG images per cell, one per source channel.
+This run uses 96 × 96 pixels per channel and JPEG quality 95.
+The images are binary columns inside Parquet, not separate JPEG files.</p></li>
+<li><p><strong>MorphEm profiles</strong> contain 1,920 learned features per cell, extracted from those five crops with the pinned MorphEm model.
+These values describe image appearance; they are not gene expression measurements.</p></li>
+<li><p><strong>Normalized profiles</strong> contain per-plate transformations of the measurements.
+<strong>Feature-selected profiles</strong> retain the features that pass the pipeline’s selection rules for that plate.</p></li>
+<li><p><strong>Fused profiles</strong> join the selected CellProfiler and MorphEm features on <code class="docutils literal notranslate"><span class="pre">Metadata_cell_id</span></code>.
+They contain the cells present in both feature sets, not treatment-level scores.</p></li>
+</ul>
+<p>The raw profiles and crops contain 48,191,464 cells.
+CellProfiler QC excludes 1,116,341 outlier cells before normalization, leaving 47,075,123 cells in its selected and fused profiles.
+MorphEm retains the original cell count.
+Counts across profilers describe the same cells and must not be added as distinct cells.</p>
+</section>
+<section id="file-walkthrough">
+<h3>File walkthrough<a class="headerlink" href="#file-walkthrough" title="Link to this heading">#</a></h3>
+<p>This tree describes the verified run above, not every optional pipeline output.
+<code class="docutils literal notranslate"><span class="pre">&lt;e&gt;</span></code>, <code class="docutils literal notranslate"><span class="pre">&lt;p&gt;</span></code>, <code class="docutils literal notranslate"><span class="pre">&lt;plate_id&gt;</span></code>, and <code class="docutils literal notranslate"><span class="pre">&lt;shard_id&gt;</span></code> stand for an experiment, plate, or processing batch.
+Each <code class="docutils literal notranslate"><span class="pre">profiles.parquet</span></code> below represents one plate.
+Each crop or raw MorphEm shard contains a batch of sites.</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>rxrx19a-full-20261015T223716Z-g83c9641/
+├── inputs/
+│   ├── RxRx19a-metadata.zip                  # downloaded source annotations
+│   └── metadata.csv                         # extracted source annotations
+├── metadata/rxrx19a.parquet                  # parsed annotations, one row per site
+├── selection.json                           # sites selected for this run
+├── shards.json                              # complete shard plan
+├── shard_plate_counts.tsv                   # shard-to-plate scheduling information
+├── shard-plans/&lt;shard_id&gt;.json               # sites assigned to each shard
+├── plate-plans/&lt;plate_id&gt;.json               # shards assigned to each plate
+├── crops/cells/&lt;shard_id&gt;.parquet            # cell IDs, coordinates, five JPEG blobs
+├── profiles/
+│   ├── cellprofiler/
+│   │   ├── raw/experiment=&lt;e&gt;/plate=&lt;p&gt;/profiles.parquet
+│   │   ├── normalized/experiment=&lt;e&gt;/plate=&lt;p&gt;/profiles.parquet
+│   │   └── feature_selected/experiment=&lt;e&gt;/plate=&lt;p&gt;/profiles.parquet
+│   ├── morphem/
+│   │   ├── raw/&lt;shard_id&gt;.parquet            # embeddings derived from cell crops
+│   │   ├── normalized/experiment=&lt;e&gt;/plate=&lt;p&gt;/profiles.parquet
+│   │   └── feature_selected/experiment=&lt;e&gt;/plate=&lt;p&gt;/profiles.parquet
+│   └── fused/
+│       ├── feature_selected/experiment=&lt;e&gt;/plate=&lt;p&gt;/profiles.parquet
+│       └── fusion.json                      # join key, input counts, dropped cells
+├── qc/plates/&lt;plate_id&gt;.json                 # per-plate QC and buscar skip reasons
+├── run_summary.json                         # combined QC and processing outcomes
+├── catalog/
+│   ├── run.ducklake                         # active SQL catalog; points to Parquet
+│   └── ducklake_data/                       # catalog bookkeeping directory
+├── catalog.interrupted-20261027T200926Z/     # recovery backup; not the active catalog
+├── diagnostics/
+│   ├── completion-verified-20261028T040528Z.json
+│   └── resume-*/                            # deployed patches and source hashes
+└── _SUCCESS                                 # final publishing gate passed
+</pre></div>
+</div>
+<p>Original source PNGs, segmentation masks, and CellProfiler SQLite working files are not part of this published results tree.
+The cell crops and measurement tables are the durable image-derived results here.</p>
+</section>
+<section id="browse-the-data-with-duckdb">
+<h3>Browse the data with DuckDB<a class="headerlink" href="#browse-the-data-with-duckdb" title="Link to this heading">#</a></h3>
+<p>DuckDB is the query engine.
+DuckLake makes the existing Parquet files appear as SQL tables.
+The catalog is not a second copy of the profiles or images.
+The following examples use the project’s Python environment on Alpine, where the PetaLibrary paths are accessible.
+They were verified against this catalog with DuckDB 1.5.6.</p>
+<p>Use the same <code class="docutils literal notranslate"><span class="pre">RERX_ROOT</span></code> scratch root that you configured for the launcher.
+Start Python from the Alpine checkout:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nb">cd</span><span class="w"> </span><span class="s2">&quot;</span><span class="si">${</span><span class="nv">RERX_ROOT</span><span class="p">:?Set RERX_ROOT to your Alpine scratch root</span><span class="si">}</span><span class="s2">/ReRx&quot;</span>
+.venv/bin/python
+</pre></div>
+</div>
+<p>Attach the active catalog read-only, then inspect its tables and columns:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">duckdb</span>
+
+<span class="n">run</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="s2">&quot;/pl/active/koala/ReRx/runs/rxrx19a-full-20261015T223716Z-g83c9641&quot;</span><span class="p">)</span>
+<span class="n">con</span> <span class="o">=</span> <span class="n">duckdb</span><span class="o">.</span><span class="n">connect</span><span class="p">(</span>
+    <span class="n">config</span><span class="o">=</span><span class="p">{</span>
+        <span class="s2">&quot;memory_limit&quot;</span><span class="p">:</span> <span class="s2">&quot;1GB&quot;</span><span class="p">,</span>
+        <span class="s2">&quot;threads&quot;</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span>
+        <span class="s2">&quot;enable_external_file_cache&quot;</span><span class="p">:</span> <span class="kc">False</span><span class="p">,</span>
+    <span class="p">}</span>
+<span class="p">)</span>
+<span class="n">con</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="s2">&quot;INSTALL ducklake&quot;</span><span class="p">)</span>
+<span class="n">con</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="s2">&quot;LOAD ducklake&quot;</span><span class="p">)</span>
+<span class="n">con</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;ATTACH &#39;ducklake:</span><span class="si">{</span><span class="n">run</span><span class="si">}</span><span class="s2">/catalog/run.ducklake&#39; AS rerx (READ_ONLY)&quot;</span><span class="p">)</span>
+<span class="n">con</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="s2">&quot;USE rerx&quot;</span><span class="p">)</span>
+<span class="n">con</span><span class="o">.</span><span class="n">sql</span><span class="p">(</span><span class="s2">&quot;SHOW TABLES&quot;</span><span class="p">)</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+<span class="n">con</span><span class="o">.</span><span class="n">sql</span><span class="p">(</span><span class="s2">&quot;DESCRIBE fused_feature_selected&quot;</span><span class="p">)</span><span class="o">.</span><span class="n">show</span><span class="p">(</span><span class="n">max_rows</span><span class="o">=</span><span class="mi">12</span><span class="p">)</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">INSTALL</span></code> uses the local extension cache or downloads the extension when needed.
+The current catalog contains these eight tables:</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Table</p></th>
+<th class="head"><p>Rows</p></th>
+<th class="head"><p>Contents</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">metadata</span></code></p></td>
+<td><p>305,520</p></td>
+<td><p>Site annotations, treatments, doses, controls</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">cellprofiler_raw</span></code></p></td>
+<td><p>48,191,464</p></td>
+<td><p>Joined measurements before outlier exclusion</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">cellprofiler_normalized</span></code></p></td>
+<td><p>47,075,123</p></td>
+<td><p>Normalized measurements after QC</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">cellprofiler_feature_selected</span></code></p></td>
+<td><p>47,075,123</p></td>
+<td><p>Selected CellProfiler measurements</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">crops</span></code></p></td>
+<td><p>48,191,464</p></td>
+<td><p>Cell coordinates and five JPEG binary columns</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">morphem_raw</span></code></p></td>
+<td><p>48,191,464</p></td>
+<td><p>Original MorphEm embeddings</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">morphem_normalized</span></code></p></td>
+<td><p>48,191,464</p></td>
+<td><p>Normalized MorphEm embeddings</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">fused_feature_selected</span></code></p></td>
+<td><p>47,075,123</p></td>
+<td><p>Joined selected CellProfiler and MorphEm data</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Column names vary by stage.
+For example, fused profiles use <code class="docutils literal notranslate"><span class="pre">Image_Metadata_Experiment</span></code>, while normalized CellProfiler profiles use <code class="docutils literal notranslate"><span class="pre">Metadata_Experiment</span></code>.
+Use <code class="docutils literal notranslate"><span class="pre">DESCRIBE</span></code> before writing queries against a different table.
+Selected features also vary by plate.
+The catalog combines their schemas and returns <code class="docutils literal notranslate"><span class="pre">NULL</span></code> for a feature absent from a plate.</p>
+<p>Count imaging sites by experiment, then preview five fused cell records from one plate:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">con</span><span class="o">.</span><span class="n">sql</span><span class="p">(</span><span class="s2">&quot;&quot;&quot;</span>
+<span class="s2">    SELECT experiment, cell_type, COUNT(*) AS sites</span>
+<span class="s2">    FROM metadata</span>
+<span class="s2">    GROUP BY experiment, cell_type</span>
+<span class="s2">    ORDER BY experiment</span>
+<span class="s2">&quot;&quot;&quot;</span><span class="p">)</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+
+<span class="n">con</span><span class="o">.</span><span class="n">sql</span><span class="p">(</span><span class="s2">&quot;&quot;&quot;</span>
+<span class="s2">    SELECT Metadata_cell_id, Image_Metadata_Experiment,</span>
+<span class="s2">           Image_Metadata_Plate, Metadata_Well, Metadata_perturbation</span>
+<span class="s2">    FROM fused_feature_selected</span>
+<span class="s2">    WHERE Image_Metadata_Experiment = &#39;HRCE-1&#39;</span>
+<span class="s2">      AND Image_Metadata_Plate = &#39;1&#39;</span>
+<span class="s2">    LIMIT 5</span>
+<span class="s2">&quot;&quot;&quot;</span><span class="p">)</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">Metadata_cell_id</span></code> connects a cell across profiles and crops.
+<code class="docutils literal notranslate"><span class="pre">crops.Metadata_site_id</span></code> connects that cell to <code class="docutils literal notranslate"><span class="pre">metadata.site_id</span></code> for disease, treatment, and dose annotations.
+Join a small crop sample to those annotations without loading the JPEG columns:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">con</span><span class="o">.</span><span class="n">sql</span><span class="p">(</span><span class="s2">&quot;&quot;&quot;</span>
+<span class="s2">    WITH cells AS (</span>
+<span class="s2">        SELECT Metadata_cell_id, Metadata_site_id FROM crops LIMIT 5</span>
+<span class="s2">    )</span>
+<span class="s2">    SELECT c.Metadata_cell_id, m.disease_condition, m.treatment,</span>
+<span class="s2">           m.treatment_conc</span>
+<span class="s2">    FROM cells AS c</span>
+<span class="s2">    JOIN metadata AS m ON c.Metadata_site_id = m.site_id</span>
+<span class="s2">&quot;&quot;&quot;</span><span class="p">)</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</pre></div>
+</div>
+<p>The selected MorphEm files exist on disk but are <strong>not registered as a separate table in this catalog</strong>.
+Read one plate directly with the same DuckDB connection:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">con</span><span class="o">.</span><span class="n">sql</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;&quot;&quot;</span>
+<span class="s2">    SELECT Metadata_cell_id</span>
+<span class="s2">    FROM read_parquet(</span>
+<span class="s2">        &#39;</span><span class="si">{</span><span class="n">run</span><span class="si">}</span><span class="s2">/profiles/morphem/feature_selected/experiment=HRCE-1/plate=1/profiles.parquet&#39;</span>
+<span class="s2">    )</span>
+<span class="s2">    LIMIT 5</span>
+<span class="s2">&quot;&quot;&quot;</span><span class="p">)</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+<span class="n">con</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
+</pre></div>
+</div>
+<p>For browsing, select a few columns and use <code class="docutils literal notranslate"><span class="pre">LIMIT</span></code> rather than fetching whole tables into pandas.
+The crop columns <code class="docutils literal notranslate"><span class="pre">crop_w1_jpeg</span></code> through <code class="docutils literal notranslate"><span class="pre">crop_w5_jpeg</span></code> are image blobs, not numerical features.
+Use a Slurm compute allocation for large joins, exports, or model training, not a login-node session.</p>
+</section>
+</section>
+<section id="what-this-pipeline-does">
+<h2>What this pipeline does<a class="headerlink" href="#what-this-pipeline-does" title="Link to this heading">#</a></h2>
+<p>The pipeline turns RxRx19a microscopy images into single-cell morphology
+profiles.
+It then uses buscar to score how much each treatment moves infected cells
+toward the healthy state.</p>
+<p>The pipeline has eight stages, in order:</p>
+<ol class="arabic simple">
+<li><p><strong>Metadata and selection</strong> — download the RxRx19a metadata, then pick
+the wells for a run (a small pilot subset, or the full dataset).</p></li>
+<li><p><strong>CellProfiler</strong> — segment cells and measure per-cell features from
+the five-channel images. Runs in a container (Docker locally,
+Apptainer on Alpine).</p></li>
+<li><p><strong>CytoTable</strong> — join CellProfiler’s per-compartment SQLite tables
+(Nuclei, Cells, Cytoplasm) into one row per cell, and add a stable
+<code class="docutils literal notranslate"><span class="pre">Metadata_cell_id</span></code>.</p></li>
+<li><p><strong>Crops</strong> — cut a JPEG crop of each cell from each of the five
+channels, for visual QC and embedding models.</p></li>
+<li><p><strong>MorphEm</strong> — run the MorphEm vision transformer over each cell’s
+five-channel crop to get a 1,920-number deep-learning feature
+vector per cell (5 channels × 384 embedding dims). Runs in its own
+Apptainer container, on CPU.</p></li>
+<li><p><strong>Finalize (per plate, per profiler)</strong> — annotate, normalize, and
+select features with Pycytominer for both CellProfiler and MorphEm
+profiles, run a biological QC gate, and run buscar reversal
+scoring. See “Why the pipeline batches by plate” below.</p></li>
+<li><p><strong>Fuse</strong> — join the two feature sets per cell on <code class="docutils literal notranslate"><span class="pre">Metadata_cell_id</span></code>
+into one combined profile (<code class="docutils literal notranslate"><span class="pre">rerx.fuse</span></code>), written under
+<code class="docutils literal notranslate"><span class="pre">profiles/fused/</span></code> with a <code class="docutils literal notranslate"><span class="pre">fusion.json</span></code> sidecar.</p></li>
+<li><p><strong>Catalog</strong> — build a read-only DuckLake catalog over the finished
+Parquet files, so anyone can query the run with plain SQL.</p></li>
+</ol>
+<p>Pilot finalization also writes a human crop spot-check notebook
+(<code class="docutils literal notranslate"><span class="pre">qc/images/crop_spot_check.py</span></code>, built by <code class="docutils literal notranslate"><span class="pre">rerx.qc_notebook</span></code> — a small,
+seeded-random sample of per-cell crops rendered with
+<a class="reference external" href="https://github.com/cytomining/CytoDataFrame"><code class="docutils literal notranslate"><span class="pre">cytodataframe</span></code></a> so a person
+can open it in Jupyter and visually confirm segmentation looks centered
+and masked correctly). It is a convenience output of pilot runs, not a
+pipeline stage with its own data to pass downstream.</p>
+<p>The diagram below shows the same eight stages as data flowing left to
+right, with the QC checks placed where they actually run, and the
+pilot analysis reports that read the finished catalog at the end:</p>
+<div class="highlight-mermaid notranslate"><div class="highlight"><pre><span></span>flowchart TD
+    A[&quot;1 Metadata and selection&lt;br/&gt;download RxRx19a metadata,&lt;br/&gt;pick pilot or full wells&quot;] --&gt; B
+    B[&quot;2 CellProfiler&lt;br/&gt;segment cells, measure features&lt;br/&gt;(container: Docker/Apptainer)&quot;] --&gt; BQC{{&quot;QC: SQLite integrity check&lt;br/&gt;check_sqlite_integrity&quot;}}
+    BQC --&gt; C[&quot;3 CytoTable&lt;br/&gt;join Nuclei/Cells/Cytoplasm&lt;br/&gt;into one row per cell&quot;]
+    C --&gt; D[&quot;4 Crops&lt;br/&gt;per-cell 5-channel JPEG crops&quot;]
+    D --&gt; DQC{{&quot;QC: crop decode check&lt;br/&gt;check_crops_decode&quot;}}
+    DQC --&gt; E[&quot;5 MorphEm&lt;br/&gt;deep-learning embedding&lt;br/&gt;per cell crop (CPU container)&quot;]
+    C --&gt; F
+    E --&gt; F[&quot;6 Finalize (per plate, per profiler)&lt;br/&gt;annotate + add perturbation&quot;]
+    F --&gt; FQC1{{&quot;QC: coSMicQC outlier flag + drop&lt;br/&gt;flag_outliers (before normalizing)&quot;}}
+    FQC1 --&gt; F2[&quot;normalize + select features&quot;]
+    F2 --&gt; FQC2{{&quot;QC: control separation gate&lt;br/&gt;check_control_separation&lt;br/&gt;(mock vs. disease, Cohen&#39;s d)&quot;}}
+    FQC2 -- pass --&gt; FB[&quot;buscar reversal scoring&lt;br/&gt;on-score / off-score per treatment&quot;]
+    FQC2 -- fail --&gt; FSkip[&quot;buscar skipped,&lt;br/&gt;reason logged&quot;]
+    D -. sampled .-&gt; QCN{{&quot;QC: human crop spot-check&lt;br/&gt;qc/images/crop_spot_check.py&lt;br/&gt;(cytodataframe, manual review)&quot;}}
+    FB --&gt; G
+    FSkip --&gt; G[&quot;7 Fuse&lt;br/&gt;join CellProfiler + MorphEm&lt;br/&gt;per cell on Metadata_cell_id&quot;]
+    G --&gt; H[&quot;8 Catalog&lt;br/&gt;DuckLake over the finished Parquet&quot;]
+    H --&gt; R[&quot;Analysis and reports&lt;br/&gt;(reports/, pilot scale)&quot;]
+    R --&gt; R1[&quot;phenotypic_overview.html&lt;br/&gt;CellProfiler vs. MorphEm vs.&lt;br/&gt;Recursion embeddings&quot;]
+    R --&gt; R2[&quot;buscar_reversal.html&lt;br/&gt;on/off reversal scores&lt;br/&gt;per treatment&quot;]
+    R --&gt; R3[&quot;pipeline_run.html&lt;br/&gt;run health: timing,&lt;br/&gt;QC pass/fail, flag rates&quot;]
+    R --&gt; R4[&quot;segmentation_check.html&lt;br/&gt;Cellpose cross-check:&lt;br/&gt;why Robust Background&quot;]
+    R --&gt; R5[&quot;decisions.html&lt;br/&gt;other component decisions,&lt;br/&gt;options tried, outcomes&quot;]
+</pre></div>
+</div>
+<p>Two runners drive this pipeline:</p>
+<ul class="simple">
+<li><p>Local, small runs: <code class="docutils literal notranslate"><span class="pre">tests/test_pilot_e2e.py</span></code> (an opt-in end-to-end
+test) shows the full call sequence against a real CellProfiler
+container.</p></li>
+<li><p>Alpine HPC, full-scale runs: <code class="docutils literal notranslate"><span class="pre">workflows/main.nf</span></code> (Nextflow, Slurm
+executor) calls <code class="docutils literal notranslate"><span class="pre">scripts/rerx_tasks.py</span></code>, a thin command-line driver
+that wraps the same library functions under <code class="docutils literal notranslate"><span class="pre">src/rerx/</span></code>.</p></li>
+</ul>
+</section>
+<section id="why-the-pipeline-batches-by-plate">
+<h2>Why the pipeline batches by plate<a class="headerlink" href="#why-the-pipeline-batches-by-plate" title="Link to this heading">#</a></h2>
+<p>Each plate is its own biological batch: it has its own mock (healthy) and
+disease (active, untreated) control wells, and normalization must
+compare cells against controls from the <em>same</em> plate, not a different
+one.</p>
+<p>This has three effects on the code:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">rerx.cytotable.plate_partitions</span></code> groups cell profiles by
+<code class="docutils literal notranslate"><span class="pre">(experiment,</span> <span class="pre">plate)</span></code>. Every downstream step consumes one plate’s
+group at a time.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">rerx.finalize.finalize_plate</span></code> runs annotate, normalize,
+feature-select, the control-separation QC gate, and buscar for one
+plate. It never holds more than one plate’s cells in memory.</p></li>
+<li><p>A full run processes plates in separate Slurm tasks. The final task
+checks every plate before it publishes the catalog and <code class="docutils literal notranslate"><span class="pre">_SUCCESS</span></code>.</p></li>
+</ul>
+<p>The local full selection from RxRx19a metadata contains 305,520 sites
+across 57 plates. With 24 sites per shard, it plans 12,768 shards.</p>
+<section id="full-run-on-alpine">
+<h3>Full run on Alpine<a class="headerlink" href="#full-run-on-alpine" title="Link to this heading">#</a></h3>
+<p>The full workflow has completed on Alpine; see the verified results above.
+Before a new launch, check that compute nodes can reach the chosen Active
+PetaLibrary path and that the allocation has enough space.
+Use a clean checkout at the commit named in the new run ID.
+Run the launcher on a suitable workflow-head node inside <code class="docutils literal notranslate"><span class="pre">tmux</span></code>:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nb">export</span><span class="w"> </span><span class="nv">PATH</span><span class="o">=</span><span class="s2">&quot;/curc/sw/install/bio/nextflow/25.10.2_env/bin:</span><span class="nv">$PATH</span><span class="s2">&quot;</span>
+<span class="nb">export</span><span class="w"> </span><span class="nv">RERX_ROOT</span><span class="o">=</span>&lt;scratch-root&gt;
+<span class="nb">export</span><span class="w"> </span><span class="nv">RERX_PETA_ROOT</span><span class="o">=</span>&lt;active-petalibrary-root&gt;
+<span class="nb">export</span><span class="w"> </span><span class="nv">SLURM_ACCOUNT</span><span class="o">=</span>&lt;allocation&gt;
+<span class="nb">cd</span><span class="w"> </span><span class="s2">&quot;</span><span class="nv">$RERX_ROOT</span><span class="s2">/ReRx&quot;</span>
+uv<span class="w"> </span>run<span class="w"> </span>poe<span class="w"> </span>run_full
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">uv</span> <span class="pre">run</span> <span class="pre">poe</span> <span class="pre">run_full</span></code> pins <code class="docutils literal notranslate"><span class="pre">RERX_SCOPE=full</span></code> and, unless you already set
+<code class="docutils literal notranslate"><span class="pre">RERX_RUN_ID</span></code> yourself, generates a fresh timestamped
+<code class="docutils literal notranslate"><span class="pre">rxrx19a-full-&lt;UTC&gt;-g&lt;sha&gt;</span></code> ID. To resume an incomplete run, set both
+<code class="docutils literal notranslate"><span class="pre">RERX_RUN_ID</span></code> and <code class="docutils literal notranslate"><span class="pre">RERX_RESUME=1</span></code>. Use <code class="docutils literal notranslate"><span class="pre">uv</span> <span class="pre">run</span> <span class="pre">poe</span> <span class="pre">run_pilot</span></code> the
+same way for a pilot run; it pins <code class="docutils literal notranslate"><span class="pre">RERX_SCOPE=pilot</span></code>. Both wrap
+<code class="docutils literal notranslate"><span class="pre">scripts/alpine_launch.sh</span></code> (see <code class="docutils literal notranslate"><span class="pre">pyproject.toml</span></code>’s <code class="docutils literal notranslate"><span class="pre">[tool.poe.tasks]</span></code>),
+so scope can’t be set to the wrong value by a stale environment
+variable.</p>
+<p><code class="docutils literal notranslate"><span class="pre">RERX_ROOT/ReRx</span></code> must contain this checkout. The launcher writes run
+outputs to <code class="docutils literal notranslate"><span class="pre">RERX_PETA_ROOT/runs/RERX_RUN_ID</span></code>. It keeps task work in
+scratch. It will not reuse a completed run ID. Set <code class="docutils literal notranslate"><span class="pre">RERX_RESUME=1</span></code> only
+to restart an incomplete run with the same inputs and code.</p>
+<p>The full run downloads five images per site in bounded shard tasks.
+It finalizes CellProfiler and MorphEm profiles, runs buscar per plate,
+and joins each cell’s two profiles. It publishes a DuckLake catalog only
+after every planned shard and plate passes validation. The Recursion
+baseline and projection commands remain pilot-only; this full workflow
+does not run those comparisons.</p>
+</section>
+<section id="if-the-final-task-fails">
+<h3>If the final task fails<a class="headerlink" href="#if-the-final-task-fails" title="Link to this heading">#</a></h3>
+<p>Do not start a new full run just because catalog publishing failed.
+The scientific Parquet files remain usable, but the run is not complete until <code class="docutils literal notranslate"><span class="pre">_SUCCESS</span></code> exists.</p>
+<ol class="arabic simple">
+<li><p>Check Slurm’s job state and exit code, then the task’s <code class="docutils literal notranslate"><span class="pre">.command.out</span></code>, <code class="docutils literal notranslate"><span class="pre">.command.err</span></code>, and the launch directory’s <code class="docutils literal notranslate"><span class="pre">.nextflow.log</span></code>.
+An out-of-memory kill may leave no Python traceback; the last flushed stage and Slurm record identify where it stopped.</p></li>
+<li><p>Keep the run ID, original checkout path, <code class="docutils literal notranslate"><span class="pre">RERX_ROOT/launch/&lt;run_id&gt;/</span></code> (including its <code class="docutils literal notranslate"><span class="pre">.nextflow</span></code> cache), and <code class="docutils literal notranslate"><span class="pre">RERX_ROOT/nextflow_work/&lt;run_id&gt;/</span></code>.
+Do not remove these directories or the completed plate outputs.</p></li>
+<li><p>If a catalog build was interrupted, move its partial <code class="docutils literal notranslate"><span class="pre">catalog/</span></code> directory to a uniquely named backup before rebuilding, keeping any WAL with it.
+Do this only after confirming no publishing task is running; do not alter the referenced Parquet files.</p></li>
+<li><p>Resume the incomplete run with its original environment, <code class="docutils literal notranslate"><span class="pre">RERX_RUN_ID=&lt;incomplete-run-id&gt;</span></code>, and <code class="docutils literal notranslate"><span class="pre">RERX_RESUME=1</span></code>, then run <code class="docutils literal notranslate"><span class="pre">uv</span> <span class="pre">run</span> <span class="pre">poe</span> <span class="pre">run_full</span></code>.
+Nextflow should reuse unchanged completed tasks; changes to code, inputs, or paths can invalidate its cache, so inspect the resume log rather than assuming only the final task will run.
+The launcher refuses to reuse an already completed full run ID.</p></li>
+<li><p>Confirm Nextflow exited with code zero, <code class="docutils literal notranslate"><span class="pre">_SUCCESS</span></code> exists, and <code class="docutils literal notranslate"><span class="pre">run_summary.json</span></code> matches the planned plates before calling the run finished.
+For the current full selection, expect 57 plates and 12,768 shards.</p></li>
+</ol>
+<p>The safeguards from this production run are already in the code:
+catalog schemas are read one file at a time, DuckDB uses a 4 GB buffer limit and two threads, and progress logs include process memory.
+The buffer limit is not a cap on total process memory.
+<code class="docutils literal notranslate"><span class="pre">COMPLETE_FULL</span></code> starts with 256 GB on <code class="docutils literal notranslate"><span class="pre">amem</span></code>, allows 12 hours, and increases memory on its two retries.
+The catalog must finish before <code class="docutils literal notranslate"><span class="pre">_SUCCESS</span></code> is written; a failure propagates rather than marking a partial run successful.
+The local tests and workflow preview do not prove that a full Alpine run will finish within the current time and storage limits.</p>
+<p>If a future project has a different batching unit (for example, per
+96-well plate barcode, or per acquisition day), replace
+<code class="docutils literal notranslate"><span class="pre">plate_partitions</span></code>’s group key. The rest of <code class="docutils literal notranslate"><span class="pre">finalize_plate</span></code> does not
+change.</p>
+</section>
+</section>
+<section id="the-biological-qc-gate">
+<h2>The biological QC gate<a class="headerlink" href="#the-biological-qc-gate" title="Link to this heading">#</a></h2>
+<p>A technically clean run (every SQLite integrity check passes, every
+crop decodes) can still carry bad biology — a failed stain, or a dead
+plate where nothing grew. <code class="docutils literal notranslate"><span class="pre">rerx.validate.check_control_separation</span></code>
+catches this case.</p>
+<p>The check compares the mock and disease control populations on every
+morphology feature, using Cohen’s d effect size. If the median absolute
+effect size falls below a threshold (0.5 by default), the check fails
+for that plate.</p>
+<p>This check runs before buscar, not after, for a concrete reason: buscar
+itself raises an error when there is no separating feature between mock
+and disease (division by zero inside its Earth Mover’s Distance
+calculation). <code class="docutils literal notranslate"><span class="pre">finalize_plate</span></code> checks first, then skips buscar with a
+clear reason logged, instead of letting the whole run crash on one bad
+plate.</p>
+</section>
+<section id="buscar-reversal-scoring">
+<h2>buscar reversal scoring<a class="headerlink" href="#buscar-reversal-scoring" title="Link to this heading">#</a></h2>
+<p>Here is the whole comparison: RxRx19a provides healthy, infected, and
+infected-plus-treatment wells. buscar learns what infection changes from
+the first two groups, then scores each drug and dose against them. It
+runs separately for each plate and feature set (CellProfiler or MorphEm)
+after the control-separation QC check passes.</p>
+<div class="highlight-mermaid notranslate"><div class="highlight"><pre><span></span>flowchart TD
+    H[&quot;RxRx19a mock&lt;br/&gt;healthy = buscar target&quot;]
+    I[&quot;RxRx19a active_untreated&lt;br/&gt;infected = buscar reference&quot;]
+    H --&gt; S[&quot;1. Learn infection-related&lt;br/&gt;and other cell features&quot;]
+    I --&gt; S
+    S --&gt; B[&quot;2. buscar scores each&lt;br/&gt;drug + dose&quot;]
+    T[&quot;RxRx19a treated&lt;br/&gt;infected + drug + dose&quot;] --&gt; B
+    B --&gt; R[&quot;buscar on-score:&lt;br/&gt;closer to RxRx19a mock?&lt;br/&gt;buscar off-score:&lt;br/&gt;other features changed?&quot;]
+    R --&gt; C[&quot;Compare drug + dose trends&lt;br/&gt;and known-active / inactive drugs&lt;br/&gt;across plates and&lt;br/&gt;CellProfiler / MorphEm&quot;]
+</pre></div>
+</div>
+<p><strong>What the labels mean:</strong> RxRx19a <code class="docutils literal notranslate"><span class="pre">mock</span></code> means uninfected wells; these
+fill buscar’s <strong>target</strong> (healthy) role. RxRx19a <code class="docutils literal notranslate"><span class="pre">active_untreated</span></code>
+means infected wells with no drug; these fill buscar’s <strong>reference</strong>
+(disease) role. RxRx19a <code class="docutils literal notranslate"><span class="pre">treated</span></code> wells contain infected cells given a
+particular drug and dose. buscar’s target/reference roles are not drug
+controls: Remdesivir (known active) and Oseltamivir carboxylate (known
+inactive) are drugs used to check whether the scores behave sensibly.
+RxRx19a <code class="docutils literal notranslate"><span class="pre">uv</span></code> (inactivated virus) is another check, not buscar’s target
+or reference. There are no vehicle-only wells in RxRx19a, so its
+<code class="docutils literal notranslate"><span class="pre">active_untreated</span></code> group is a disease-reference analog, not literally
+“disease + vehicle.”</p>
+<p><strong>How scoring works:</strong> buscar uses the two control groups on the same
+plate to identify features that differ with infection (the <em>buscar on</em>
+signature) and features that do not (the <em>buscar off</em> signature). For
+each RxRx19a drug-and-dose group, the buscar on-score measures distance
+from the healthy buscar target in infection-related features. RxRx19a
+<code class="docutils literal notranslate"><span class="pre">active_untreated</span></code> has a buscar on-score of <strong>1.0</strong> by construction; a
+score near <strong>0</strong> is closer to RxRx19a <code class="docutils literal notranslate"><span class="pre">mock</span></code>. The buscar off-score
+measures the fraction of other features that change compared with
+RxRx19a <code class="docutils literal notranslate"><span class="pre">mock</span></code>; lower is better for both scores. A buscar on-score can
+exceed 1.0. These are morphology comparisons, not proof that a drug
+treats infection or is free of side effects. buscar scores each group
+against RxRx19a <code class="docutils literal notranslate"><span class="pre">mock</span></code>, using RxRx19a <code class="docutils literal notranslate"><span class="pre">active_untreated</span></code> to set the
+buscar on-score scale; it does not compare two drugs directly.</p>
+<p><strong>What we can compare from the scores:</strong> Each scored plate and feature
+set produces buscar on-scores and buscar off-scores for drug-and-dose
+groups and RxRx19a controls. We can then compare dose trends and
+known-active versus known-inactive drugs. Across plates, we can check
+whether these patterns repeat. By scoring CellProfiler and MorphEm
+separately, we can ask whether the two feature sets favor the same
+treatments. Their feature values and signatures differ, so compare
+score patterns rather than raw features. A plate whose healthy and
+infected controls do not separate is skipped, not given buscar scores.</p>
+<p>The finalize stage records RxRx19a well labels in
+<code class="docutils literal notranslate"><span class="pre">Metadata_rxrx_control_type</span></code>, and groups replicates for scoring with
+<code class="docutils literal notranslate"><span class="pre">Metadata_perturbation</span></code> (for example,
+<code class="docutils literal notranslate"><span class="pre">Remdesivir</span> <span class="pre">(GS-5734)__1.0</span></code>). <code class="docutils literal notranslate"><span class="pre">Metadata_buscar_state</span></code> labels wells for
+inspection but is not used to calculate scores. For each scored plate
+and profiler, buscar writes <code class="docutils literal notranslate"><span class="pre">signatures.parquet</span></code> (on/off feature lists)
+and <code class="docutils literal notranslate"><span class="pre">scores.parquet</span></code> (one row per group, including
+<code class="docutils literal notranslate"><span class="pre">on_buscar_scores</span></code> and <code class="docutils literal notranslate"><span class="pre">off_buscar_scores</span></code>; the healthy buscar target
+itself is excluded from this score table).</p>
+</section>
+<section id="other-run-outputs">
+<h2>Other run outputs<a class="headerlink" href="#other-run-outputs" title="Link to this heading">#</a></h2>
+<p>The file walkthrough under “Latest verified production results” describes the current full run.
+Pilot runs can also contain Recursion site embeddings under <code class="docutils literal notranslate"><span class="pre">baseline/</span></code>, comparison results under <code class="docutils literal notranslate"><span class="pre">comparisons/</span></code>, and a crop-review notebook under <code class="docutils literal notranslate"><span class="pre">qc/images/</span></code>.
+Runs that pass the biological control-separation check can contain buscar signatures and scores under <code class="docutils literal notranslate"><span class="pre">buscar/&lt;profiler&gt;/experiment=&lt;e&gt;/plate=&lt;p&gt;/</span></code>.
+These optional outputs are not present in the current full run.</p>
+<p>Parquet remains the canonical data; the catalog only refers to those files.
+For an interrupted catalog, follow the recovery steps above rather than removing files from a completed run.</p>
+</section>
+<section id="memory-footprint-at-scale">
+<h2>Memory footprint at scale<a class="headerlink" href="#memory-footprint-at-scale" title="Link to this heading">#</a></h2>
+<p>The <code class="docutils literal notranslate"><span class="pre">finalize</span></code> step (annotate/normalize/select/buscar/fuse/validate)
+streams: it holds one plate’s rows (or one shard’s crops) in memory
+at a time, never the whole run. Memory scales with the largest single
+plate, not the full dataset — see <code class="docutils literal notranslate"><span class="pre">src/rerx/streaming.py</span></code> and the
+comment on the <code class="docutils literal notranslate"><span class="pre">FINALIZE</span></code> process in <code class="docutils literal notranslate"><span class="pre">nextflow.config</span></code>.</p>
+<p>One step does not yet stream: <code class="docutils literal notranslate"><span class="pre">recursion-buscar</span></code> downloads and
+converts Recursion’s published site-embedding archive (~1.5 GB
+zipped) into one Parquet file in memory. It must run as a Slurm job,
+not on a login node — a login-node run OOM-killed on Alpine’s ~1.6 GB
+per-user cap. <code class="docutils literal notranslate"><span class="pre">FINALIZE</span></code>’s 64 GB Slurm allocation covers it today;
+revisit if the published archive grows.</p>
+</section>
+<section id="adapting-this-pipeline-to-a-different-dataset">
+<h2>Adapting this pipeline to a different dataset<a class="headerlink" href="#adapting-this-pipeline-to-a-different-dataset" title="Link to this heading">#</a></h2>
+<p>Four things are specific to RxRx19a today, and each has a clear home if
+you port this pipeline to a different imaging dataset:</p>
+<ul class="simple">
+<li><p><strong>Metadata schema and channel layout</strong> — <code class="docutils literal notranslate"><span class="pre">src/rerx/metadata.py</span></code> (URL
+format, column names, five-channel naming).</p></li>
+<li><p><strong>Control taxonomy</strong> — <code class="docutils literal notranslate"><span class="pre">src/rerx/pycytominer.py</span></code>’s
+<code class="docutils literal notranslate"><span class="pre">RXRX_CONTROL_*</span></code> constants and <code class="docutils literal notranslate"><span class="pre">rxrx_control_type</span></code> (map your dataset’s
+own control labels to the same three-column pattern:
+<code class="docutils literal notranslate"><span class="pre">Metadata_rxrx_control_type</span></code>, <code class="docutils literal notranslate"><span class="pre">Metadata_pycytominer_control_type</span></code>,
+<code class="docutils literal notranslate"><span class="pre">Metadata_buscar_state</span></code>).</p></li>
+<li><p><strong>CellProfiler pipeline</strong> — <code class="docutils literal notranslate"><span class="pre">pipelines/rxrx19a.cppipe</span></code> is tuned for
+this dataset’s cell type and stains. A new dataset needs its own
+<code class="docutils literal notranslate"><span class="pre">.cppipe</span></code>, built and validated the same way.</p></li>
+<li><p><strong>Batching unit</strong> — <code class="docutils literal notranslate"><span class="pre">rerx.cytotable.plate_partitions</span></code>, as described
+above.</p></li>
+</ul>
+<p>Everything else — sharding, container invocation, CytoTable conversion,
+crops, MorphEm embedding, the QC gate, buscar, fusion, the catalog, and
+the Nextflow/Slurm orchestration — works unchanged.</p>
+</section>
+<section id="experiment-specs">
+<h2>Experiment specs<a class="headerlink" href="#experiment-specs" title="Link to this heading">#</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">experiments/</span></code> holds experiments written as specs before they run: every
+consequential choice is a decision with a written rationale, every output
+names the decisions that shape it, and each universe picks one option per
+decision. See <code class="docutils literal notranslate"><span class="pre">experiments/README.md</span></code> for the format and the validator.</p>
+</section>
+<section id="canopy-workflow-harness">
+<h2>Canopy workflow harness<a class="headerlink" href="#canopy-workflow-harness" title="Link to this heading">#</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">canopy/</span></code> holds Canopy, a reusable workflow harness that runs tickets
+through a journaled loop: a stage follows a written procedure skill, a
+check runs a real command, a gate holds the run until the checks pass,
+and a terminal hands the result to a person. The <code class="docutils literal notranslate"><span class="pre">src/canopy</span></code> package
+has no rerx imports, so it can be lifted to other projects as-is. See
+<code class="docutils literal notranslate"><span class="pre">canopy/README.md</span></code> for the document format, the skill format, and the
+<code class="docutils literal notranslate"><span class="pre">rerx</span> <span class="pre">agent</span></code> commands.</p>
+</section>
+<section id="references">
+<h2>References<a class="headerlink" href="#references" title="Link to this heading">#</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">CITATION.cff</span></code> lists every paper, dataset, and tool this project cites
+or depends on. Cite this software using the <code class="docutils literal notranslate"><span class="pre">authors</span></code> metadata at the
+top of that file.</p>
+<div class="toctree-wrapper compound">
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="python-api.html">Python API</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="python-api.html#module-src.rerx.main">rerx.main</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="python-api.html#src.rerx.main.show_message"><code class="docutils literal notranslate"><span class="pre">show_message()</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="segmentation-config-check.html">Segmentation configuration check (pre-pipeline step)</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="segmentation-config-check.html#why-this-is-a-pre-step-not-a-one-off">Why this is a pre-step, not a one-off</a></li>
+<li class="toctree-l2"><a class="reference internal" href="segmentation-config-check.html#the-procedure">The procedure</a></li>
+<li class="toctree-l2"><a class="reference internal" href="segmentation-config-check.html#what-s-reusable-code-vs-per-run-orchestration">What’s reusable code vs. per-run orchestration</a></li>
+</ul>
+</li>
+</ul>
+</div>
+</section>
+</section>
+
+
+                </article>
+              
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="right-next"
+       href="python-api.html"
+       title="next page">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">next</p>
+        <p class="prev-next-title">Python API</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+          </footer>
+        
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be"></script>
+<script defer src="_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be"></script>
+
+  <footer class="bd-footer">
+<div class="bd-footer__inner bd-page-width">
+  
+    <div class="footer-items__start">
+      
+        <div class="footer-item">
+
+  <p class="copyright">
+    
+      © Copyright 2024, DBMI Community.
+      <br/>
+    
+  </p>
+</div>
+      
+    </div>
+  
+  
+    <div class="footer-items__center">
+      
+        <div class="footer-item">
+
+  <p class="sphinx-version">
+    Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.0.4.
+  </p>
+</div>
+      
+    </div>
+  
+  
+    <div class="footer-items__end">
+      
+        <div class="footer-item">
+<p class="theme-version">
+  <!-- # L10n: Setting the PST URL as an argument as this does not need to be localized -->
+  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.23.0.
+</p></div>
+      
+    </div>
+  
+</div>
+
+  </footer>
+  </body>
+</html>
