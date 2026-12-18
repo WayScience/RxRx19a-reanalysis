@@ -80,14 +80,82 @@ PYCYTOMINER_CONTROL_SAMPLE = "sample"
 
 BUSCAR_STATE_OTHER = "other"
 
-# coSMicQC's default nuclei QC threshold sets (see
-# cosmicqc/data/qc_nuclei_thresholds_default.yml) only read these three
-# Nuclei_AreaShape_* features. MorphEm profiles have none of them, so
-# this is the exact check for "do the default thresholds even apply".
-_COSMICQC_DEFAULT_NUCLEI_FEATURES = (
-    "Nuclei_AreaShape_Area",
-    "Nuclei_AreaShape_FormFactor",
-    "Nuclei_AreaShape_Eccentricity",
+# NOTE on history: an earlier version of this constant (see git blame)
+# re-tuned coSMicQC's OLD default nuclei thresholds (Area/FormFactor/
+# Eccentricity z-scores, "large_nuclei"/"small_and_low_formfactor_nuclei"/
+# "elongated_nuclei"). Those conditions are no longer coSMicQC's current
+# default -- upstream replaced them (cytomining/coSMicQC#382, "Update
+# default QC thresholds", merged 2026-11-17, not yet in a tagged PyPI
+# release as of coSMicQC 1.1.2) with a different, intensity-feature-based
+# set that targets clustered/multi-nucleus segmentation more directly and
+# "generalized well across many cell lines" per that PR. The old set is
+# kept upstream only as a legacy file
+# (``cosmicqc.analyze.LEGACY_QC_THRESHOLD_FILE``). RXRX19A_QC_THRESHOLDS
+# below follows upstream's new conditions (feature names and z-scores
+# unchanged from their default, since they were purpose-built for exactly
+# this failure mode and haven't yet been shown to need RxRx19a-specific
+# retuning -- see notebooks/qc_threshold_comparison.ipynb for the actual
+# flagged-cell crops this was checked against):
+#
+#   clustered_nuclei:
+#     Nuclei_Intensity_MassDisplacement_DNA > 0.1 AND
+#     Nuclei_Intensity_IntegratedIntensity_DNA > 1.5
+#     (high mass displacement = the DNA intensity centroid sits far from
+#     the nucleus's geometric centroid, as happens when two+ nuclei
+#     overlap inside one segmented object; the intensity condition
+#     avoids false positives on dim/background objects)
+#   low_solidity_nuclei:
+#     Nuclei_AreaShape_Solidity < -2.0
+#     (very irregular/concave boundary, likely mis-segmented)
+#   cells_multiple_nuclei:
+#     Cells_Intensity_IntegratedIntensity_DNA > 5.0 (upstream default: 3.0
+#     -- see below for why this project loosened it)
+#     (a "Cells" object -- nucleus + cytoplasm -- with far more total DNA
+#     signal than a single nucleus accounts for, i.e. the secondary/whole-
+#     cell segmentation step itself absorbed more than one nucleus)
+#
+# Checked against this project's real raw CytoTable profiles (HRCE-1
+# Plate6, HRCE-2 Plate6, VERO-1 Plate1, VERO-2 Plate1): flags a
+# consistent ~9-10% of cells on every plate regardless of cell line (vs.
+# the old set's 2.4-2.7% HRCE / 0.85-1.6% VERO split), and recovers
+# 31.5%/47.0% (HRCE-1/2) and 67.7%/77.1% (VERO-1/2) of nuclei
+# independently confirmed oversized/merged (MajorAxisLength > 60px,
+# roughly double a single compact nucleus's long axis here -- the same
+# proxy used to validate the old calibration, see git blame).
+#
+# cells_multiple_nuclei re-tuned from upstream's default (z>3.0 to z>5.0):
+# manual crop review (notebooks/qc_threshold_comparison.ipynb) found the
+# z=3-4 band was mostly plausible single nuclei -- i.e. upstream's default
+# was flagging a lot of genuinely fine cells on this dataset. Checked
+# against the independent oversized-nucleus proxy above, z>3 already only
+# recovers a modest fraction of it (5.5% HRCE-1, 48.9% VERO-1) and
+# loosening to z>5 trades a small further drop in that recall (0.6%
+# HRCE-1, 40.2% VERO-1) for an 8x/5x drop in cells flagged on HRCE-1/
+# VERO-1 (4,020->461 and 38,666->8,004) -- this condition was never the
+# primary catcher of that proxy (clustered_nuclei and low_solidity_nuclei
+# are), so the recall tradeoff is acceptable for the large reduction in
+# apparent false positives.
+RXRX19A_QC_THRESHOLDS = {
+    "clustered_nuclei": {
+        "Nuclei_Intensity_MassDisplacement_DNA": 0.1,
+        "Nuclei_Intensity_IntegratedIntensity_DNA": 1.5,
+    },
+    "low_solidity_nuclei": {
+        "Nuclei_AreaShape_Solidity": -2.0,
+    },
+    "cells_multiple_nuclei": {
+        "Cells_Intensity_IntegratedIntensity_DNA": 5.0,
+    },
+}
+
+# Features RXRX19A_QC_THRESHOLDS reads. MorphEm profiles have none of
+# them, so this is the exact check for "does this threshold set even
+# apply" (see flag_outliers).
+_COSMICQC_NUCLEI_FEATURES = (
+    "Nuclei_Intensity_MassDisplacement_DNA",
+    "Nuclei_Intensity_IntegratedIntensity_DNA",
+    "Nuclei_AreaShape_Solidity",
+    "Cells_Intensity_IntegratedIntensity_DNA",
 )
 
 
@@ -330,17 +398,20 @@ def flag_outliers(profiles: pd.DataFrame) -> pd.DataFrame:
     """
     Flag coSMicQC outlier nuclei (plan.md section 18, step 2).
 
-    Runs coSMicQC's default nuclei QC threshold sets (small/low-formfactor,
-    elongated, large -- see ``cosmicqc.label_outliers``) and adds one
-    ``Metadata_cqc_<set>_is_outlier`` boolean column per set. Rows are not
-    removed here; see :func:`drop_flagged_outliers` for that (plan.md
+    Runs :data:`RXRX19A_QC_THRESHOLDS` (this project's adoption of
+    coSMicQC's current default QC conditions -- see that constant's
+    docstring for provenance and why it differs from the thresholds this
+    function used previously) and adds one
+    ``Metadata_cqc_<set>_is_outlier`` boolean column per set. Rows are
+    not removed here; see :func:`drop_flagged_outliers` for that (plan.md
     keeps QC columns outside the morphology feature set, so flag and
     drop are separate steps -- a caller may want to inspect flagged rows
     before discarding them).
 
-    A no-op when ``profiles`` lacks the ``Nuclei_AreaShape_*`` columns
-    the default thresholds read (e.g. MorphEm profiles, which have no
-    CellProfiler nuclei shape features at all).
+    A no-op when ``profiles`` lacks the ``Nuclei_Intensity_*``/
+    ``Nuclei_AreaShape_Solidity``/``Cells_Intensity_*`` columns the
+    thresholds read (e.g. MorphEm profiles, which have no CellProfiler
+    nuclei/cell features at all).
 
     Parameters
     ----------
@@ -351,14 +422,16 @@ def flag_outliers(profiles: pd.DataFrame) -> pd.DataFrame:
     -------
     pd.DataFrame
         ``profiles`` with ``Metadata_cqc_*_is_outlier`` columns added, or
-        unchanged if the nuclei QC thresholds don't apply.
+        unchanged if the QC thresholds don't apply.
     """
-    if not all(c in profiles.columns for c in _COSMICQC_DEFAULT_NUCLEI_FEATURES):
+    if not all(c in profiles.columns for c in _COSMICQC_NUCLEI_FEATURES):
         return profiles
 
     import cosmicqc
 
-    labeled = cosmicqc.label_outliers(profiles)
+    labeled = cosmicqc.label_outliers(
+        profiles, feature_thresholds=RXRX19A_QC_THRESHOLDS
+    )
     # cosmicqc returns a CytoDataFrame (a pandas subclass carrying extra
     # image/context attributes); normalize to a plain DataFrame so
     # downstream pycytominer calls (which only expect plain pandas) see

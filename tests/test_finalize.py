@@ -220,15 +220,17 @@ def test_finalize_plate_buscar_keeps_profiler_label(tmp_path: Path) -> None:
 
 
 def test_finalize_plate_flags_and_drops_cosmicqc_outliers(tmp_path: Path) -> None:
-    # A plate whose raw profiles include Nuclei_AreaShape_* columns (the
-    # real CellProfiler case) must have coSMicQC's default outlier
-    # checks run and the flagged cells dropped before normalization.
+    # A plate whose raw profiles include the Nuclei_Intensity_*/
+    # Nuclei_AreaShape_Solidity/Cells_Intensity_* columns
+    # RXRX19A_QC_THRESHOLDS reads (the real CellProfiler case) must have
+    # those outlier checks run and the flagged cells dropped before
+    # normalization.
     rng = np.random.default_rng(2)
     rows = []
     for well, disease in [("A01", "Mock"), ("A02", "Active SARS-CoV-2")]:
         for cell_idx in range(30):
-            # One deliberately huge+low-formfactor nucleus per well to
-            # trip the "large_nuclei" default threshold set.
+            # One deliberately clustered-looking nucleus per well to trip
+            # the "clustered_nuclei" condition.
             is_outlier = cell_idx == 0
             rows.append(
                 {
@@ -238,13 +240,14 @@ def test_finalize_plate_flags_and_drops_cosmicqc_outliers(tmp_path: Path) -> Non
                     "Image_Metadata_Well": well,
                     "Image_Metadata_Site": 1,
                     "Cells_AreaShape_Area": rng.normal(0.0, 1.0),
-                    "Nuclei_AreaShape_Area": (
-                        2000.0 if is_outlier else rng.normal(100.0, 2.0)
+                    "Nuclei_Intensity_MassDisplacement_DNA": (
+                        5.0 if is_outlier else rng.normal(0.02, 0.01)
                     ),
-                    "Nuclei_AreaShape_FormFactor": (
-                        0.2 if is_outlier else rng.normal(0.8, 0.01)
+                    "Nuclei_Intensity_IntegratedIntensity_DNA": (
+                        5.0 if is_outlier else rng.normal(0.3, 0.05)
                     ),
-                    "Nuclei_AreaShape_Eccentricity": rng.normal(0.5, 0.05),
+                    "Nuclei_AreaShape_Solidity": rng.normal(0.95, 0.01),
+                    "Cells_Intensity_IntegratedIntensity_DNA": rng.normal(0.3, 0.05),
                 }
             )
     raw = pd.DataFrame(rows)

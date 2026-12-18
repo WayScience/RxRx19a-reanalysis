@@ -21,7 +21,7 @@ Keep every section; "N/A" entries carry a one-line reason.
 | Owner(s)             | Dave Bunten (d33bs), WayScience / CU Anschutz                                                                                                            |
 | Related repositories | https://github.com/WayScience/RxRx19a-reanalysis (this project's upstream); https://github.com/recursionpharma/rxrx-datasets (source dataset docs)       |
 | Related publications | N/A — no project publication yet; RxRx19a dataset: https://www.rxrx.ai/rxrx19a                                                                           |
-| Last updated         | 2026-11-06                                                                                                                                               |
+| Last updated         | 2026-12-18                                                                                                                                               |
 
 The [RxRx19a dataset](https://github.com/recursionpharma/rxrx-datasets/blob/trunk/rxrx19a/README.md#license) uses the Creative Commons Attribution 4.0 International license (CC BY 4.0).
 This repository uses the separate [BSD 3-Clause software license](LICENSE).
@@ -51,10 +51,14 @@ The [source metadata](https://github.com/recursionpharma/rxrx-datasets/blob/trun
   viral + compound + concentration as the perturbation (plan.md §1). UV-
   inactivated virus wells are an extra control, not the primary target.
 - Positive/negative controls: RxRx19a's own control semantics (implemented in
-  `src/rerx/pycytominer.py`): mock infection (target), active SARS-CoV-2
+  `src/rerx/qc_pycytominer.py`): mock infection (target), active SARS-CoV-2
   untreated (reference), UV-inactivated virus (extra control), plus the
   metadata's positive and negative control compounds at multiple
   concentrations each.
+- Segmentation quality control: coSMicQC flags poor-quality or multi-nucleus
+  CellProfiler objects. The finalize step drops these objects before
+  normalization and analysis. MorphEm profiles do not use this CellProfiler
+  segmentation QC.
 - Plating/seeding conditions: N/A — not performed by this project; inherited
   from the published RxRx19a protocol (see Data below).
 - Plate / batch layout: inherited from RxRx19a metadata; four experiments
@@ -64,8 +68,9 @@ The [source metadata](https://github.com/recursionpharma/rxrx-datasets/blob/trun
   Fixation, staining, and imaging followed 96 hours after infection ([RxRx19a study description](https://www.rxrx.ai/rxrx19a)).
 - Sample size (plates, wells, cell lines): 305,520 imaging sites across 57
   plates in 4 experiments (2 cell lines). Production run output:
-  48,191,464 raw cells, 47,075,123 after QC. Pilot selection (base scale):
-  42 HRCE wells; run `pilot-x8` used the arm-scaled variant.
+  48,191,464 raw cells, 47,075,123 after segmentation and profile QC.
+  Pilot selection (base scale): 42 HRCE wells; run `pilot-x8` used the
+  arm-scaled variant.
 - Data waves/batches: One pilot wave (pilot-x8 and scaled pilot-dev runs)
   preceded the production wave (rxrx19a-full-20261015T223716Z-g83c9641). The
   pilot used the well-level selection in `src/rerx/metadata.py`
@@ -162,7 +167,8 @@ embeddings (5 channels × 384) from them.
 
 ## 8. Changelog
 
-| Date       | Change                                                                                                                      | By          |
-| ---------- | --------------------------------------------------------------------------------------------------------------------------- | ----------- |
-| 2026-10-29 | Initial card, filled from README.md, plan.md, src/rerx/metadata.py, src/rerx/pycytominer.py, and the RxRx19a dataset README | Dave Bunten |
-| 2026-11-06 | Correct scoring status, dataset license, treatment timing, cell-status uncertainty, and site versus PNG counts after review | Dave Bunten |
+| Date       | Change                                                                                                                         | By          |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------ | ----------- |
+| 2026-10-29 | Initial card, filled from README.md, plan.md, src/rerx/metadata.py, src/rerx/qc_pycytominer.py, and the RxRx19a dataset README | Dave Bunten |
+| 2026-11-06 | Correct scoring status, dataset license, treatment timing, cell-status uncertainty, and site versus PNG counts after review    | Dave Bunten |
+| 2026-12-18 | Add segmentation quality control and dropped poor-quality CellProfiler object details                                          | Dave Bunten |

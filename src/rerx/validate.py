@@ -293,7 +293,7 @@ def check_control_separation(
     Parameters
     ----------
     profiles : pd.DataFrame
-        Annotated cell profiles (see :func:`rerx.pycytominer.annotate_profiles`).
+        Annotated cell profiles (see :func:`rerx.qc_pycytominer.annotate_profiles`).
     control_column : str
         Column identifying each row's control type.
     healthy_label : str

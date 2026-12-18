@@ -174,8 +174,8 @@ def build_recursion_buscar_profiles(
     and ``Metadata_buscar_state`` to group rows and pick controls, so
     this joins each site to its selection row and derives both columns
     with the same rules the other profilers use
-    (:func:`rerx.pycytominer.add_control_columns` /
-    :func:`rerx.pycytominer.add_perturbation_column`).
+    (:func:`rerx.qc_pycytominer.add_control_columns` /
+    :func:`rerx.qc_pycytominer.add_perturbation_column`).
 
     Parameters
     ----------
@@ -198,7 +198,7 @@ def build_recursion_buscar_profiles(
     ValueError
         If ``selection`` is empty or the join matches no sites.
     """
-    from rerx.pycytominer import (
+    from rerx.qc_pycytominer import (
         add_control_columns,
         add_perturbation_column,
     )

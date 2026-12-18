@@ -66,7 +66,7 @@ from rerx.cytotable import (
     write_partitioned_profiles,
 )
 from rerx.metadata import ImageSetID
-from rerx.pycytominer import annotate_profiles, normalize_profiles, select_features
+from rerx.qc_pycytominer import annotate_profiles, normalize_profiles, select_features
 from rerx.runs import Run, make_run_dir, make_run_id
 from rerx.validate import check_sqlite_integrity, validate_pilot_run
 

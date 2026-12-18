@@ -92,7 +92,7 @@ ReRx/
 │       ├── cytotable.py
 │       ├── crops.py
 │       ├── morphem.py
-│       ├── pycytominer.py
+│       ├── qc_pycytominer.py
 │       ├── buscar.py
 │       ├── catalog.py
 │       ├── validate.py

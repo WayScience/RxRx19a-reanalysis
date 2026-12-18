@@ -6,11 +6,12 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from rerx.pycytominer import (
+from rerx.qc_pycytominer import (
     BUSCAR_STATE_OTHER,
     DEFAULT_FEATURE_SELECT_OPERATIONS,
     PYCYTOMINER_CONTROL_REFERENCE,
     PYCYTOMINER_CONTROL_SAMPLE,
+    RXRX19A_QC_THRESHOLDS,
     RXRX_CONTROL_ACTIVE_UNTREATED,
     RXRX_CONTROL_MOCK,
     RXRX_CONTROL_TREATED,
@@ -259,13 +260,13 @@ def test_add_perturbation_column_missing_columns_raises() -> None:
 
 
 def test_features_argument_cellprofiler_profiles_infer() -> None:
-    from rerx.pycytominer import _features_argument
+    from rerx.qc_pycytominer import _features_argument
 
     assert _features_argument(_sample_cp_profiles()) == "infer"
 
 
 def test_features_argument_morphem_profiles_explicit() -> None:
-    from rerx.pycytominer import _features_argument
+    from rerx.qc_pycytominer import _features_argument
 
     profiles = pd.DataFrame(
         {
@@ -279,7 +280,7 @@ def test_features_argument_morphem_profiles_explicit() -> None:
 
 
 def test_features_argument_no_features_defaults_infer() -> None:
-    from rerx.pycytominer import _features_argument
+    from rerx.qc_pycytominer import _features_argument
 
     profiles = pd.DataFrame({"Metadata_cell_id": ["a"]})
     assert _features_argument(profiles) == "infer"
@@ -329,23 +330,32 @@ def test_add_perturbation_column_missing_conc_sentinels() -> None:
     ]
 
 
-def _nuclei_profiles(n_normal: int = 50, n_large: int = 3) -> pd.DataFrame:
+def _nuclei_profiles(n_normal: int = 50, n_bad: int = 3) -> pd.DataFrame:
     rng = np.random.default_rng(0)
-    normal_area = rng.normal(100.0, 2.0, size=n_normal)
-    normal_form = rng.normal(0.8, 0.01, size=n_normal)
-    # large_nuclei requires BOTH large area AND low formfactor
-    # (cosmicqc ANDs every feature condition within a threshold set).
-    large_area = rng.normal(2000.0, 2.0, size=n_large)
-    large_form = rng.normal(0.2, 0.01, size=n_large)
+    n = n_normal + n_bad
+    normal = {
+        "Nuclei_Intensity_MassDisplacement_DNA": rng.normal(0.02, 0.01, size=n_normal),
+        "Nuclei_Intensity_IntegratedIntensity_DNA": rng.normal(
+            0.3, 0.05, size=n_normal
+        ),
+        "Nuclei_AreaShape_Solidity": rng.normal(0.95, 0.01, size=n_normal),
+        "Cells_Intensity_IntegratedIntensity_DNA": rng.normal(0.3, 0.05, size=n_normal),
+    }
+    # Bad on every axis RXRX19A_QC_THRESHOLDS checks, so these rows are
+    # flagged regardless of which individual condition fires (used by
+    # the generic "something got flagged" tests; see
+    # test_flag_outliers_each_condition_fires_independently for
+    # per-condition precision).
+    bad = {
+        "Nuclei_Intensity_MassDisplacement_DNA": rng.normal(5.0, 0.1, size=n_bad),
+        "Nuclei_Intensity_IntegratedIntensity_DNA": rng.normal(5.0, 0.1, size=n_bad),
+        "Nuclei_AreaShape_Solidity": rng.normal(0.3, 0.01, size=n_bad),
+        "Cells_Intensity_IntegratedIntensity_DNA": rng.normal(5.0, 0.1, size=n_bad),
+    }
     return pd.DataFrame(
         {
-            "Metadata_cell_id": [f"c{i}" for i in range(n_normal + n_large)],
-            "Nuclei_AreaShape_Area": np.concatenate([normal_area, large_area]),
-            "Nuclei_AreaShape_FormFactor": np.concatenate([normal_form, large_form]),
-            "Nuclei_AreaShape_Eccentricity": rng.normal(
-                0.5, 0.05, size=n_normal + n_large
-            ),
-            "Cells_AreaShape_Area": rng.normal(200.0, 10.0, size=n_normal + n_large),
+            "Metadata_cell_id": [f"c{i}" for i in range(n)],
+            **{col: np.concatenate([normal[col], bad[col]]) for col in normal},
         }
     )
 
@@ -362,11 +372,12 @@ def test_flag_outliers_adds_metadata_columns_without_dropping_rows() -> None:
     assert type(flagged) is pd.DataFrame
 
 
-def test_flag_outliers_flags_large_nuclei() -> None:
+def test_flag_outliers_flags_bad_nuclei() -> None:
     profiles = _nuclei_profiles()
     flagged = flag_outliers(profiles)
-    # The last n_large rows were constructed well outside the normal
-    # nuclei area range, so at least one outlier column must catch them.
+    # The last n_bad rows were constructed well outside the normal range
+    # on every feature RXRX19A_QC_THRESHOLDS reads, so at least one
+    # outlier column must catch them.
     any_outlier = flagged[
         [c for c in flagged.columns if c.endswith("_is_outlier")]
     ].any(axis=1)
@@ -375,9 +386,9 @@ def test_flag_outliers_flags_large_nuclei() -> None:
 
 
 def test_flag_outliers_missing_nuclei_columns_is_a_noop() -> None:
-    # MorphEm profiles have no Nuclei_AreaShape_* columns at all; the
-    # default nuclei QC thresholds don't apply, so this must pass
-    # through unchanged rather than raising.
+    # MorphEm profiles have no Nuclei_Intensity_*/Nuclei_AreaShape_
+    # Solidity/Cells_Intensity_* columns at all; the QC thresholds don't
+    # apply, so this must pass through unchanged rather than raising.
     profiles = pd.DataFrame(
         {
             "Metadata_cell_id": ["a", "b"],
@@ -386,6 +397,82 @@ def test_flag_outliers_missing_nuclei_columns_is_a_noop() -> None:
     )
     flagged = flag_outliers(profiles)
     pd.testing.assert_frame_equal(flagged, profiles)
+
+
+def test_rxrx19a_qc_thresholds_structure() -> None:
+    # Guards RXRX19A_QC_THRESHOLDS against silent edits: it should track
+    # coSMicQC's current (cytomining/coSMicQC#382) default conditions and
+    # z-scores, not the old Area/FormFactor/Eccentricity set this project
+    # used previously (see git blame / that constant's docstring) --
+    # except cells_multiple_nuclei, deliberately loosened from upstream's
+    # z>3.0 default to z>5.0 (manual crop review found z=3-4 flagged a lot
+    # of plausible single nuclei on this dataset; see that constant's
+    # docstring for the full justification).
+    assert {
+        "clustered_nuclei": {
+            "Nuclei_Intensity_MassDisplacement_DNA": pytest.approx(0.1),
+            "Nuclei_Intensity_IntegratedIntensity_DNA": pytest.approx(1.5),
+        },
+        "low_solidity_nuclei": {
+            "Nuclei_AreaShape_Solidity": pytest.approx(-2.0),
+        },
+        "cells_multiple_nuclei": {
+            "Cells_Intensity_IntegratedIntensity_DNA": pytest.approx(5.0),
+        },
+    } == RXRX19A_QC_THRESHOLDS
+
+
+def test_flag_outliers_each_condition_fires_independently() -> None:
+    # Each of RXRX19A_QC_THRESHOLDS's three conditions reads a different
+    # feature combination; construct one bad row per condition, bad on
+    # *only* that condition's features, and check it's caught by that
+    # condition specifically (not just "any" column).
+    rng = np.random.default_rng(2)
+    n_normal = 200
+    normal = {
+        "Nuclei_Intensity_MassDisplacement_DNA": rng.normal(0.02, 0.01, n_normal),
+        "Nuclei_Intensity_IntegratedIntensity_DNA": rng.normal(0.3, 0.05, n_normal),
+        "Nuclei_AreaShape_Solidity": rng.normal(0.95, 0.01, n_normal),
+        "Cells_Intensity_IntegratedIntensity_DNA": rng.normal(0.3, 0.05, n_normal),
+    }
+    profiles = pd.DataFrame(
+        {"Metadata_cell_id": [f"c{i}" for i in range(n_normal)], **normal}
+    )
+
+    def _append_row(overrides: dict[str, float]) -> pd.DataFrame:
+        row: dict[str, list[float | str]] = {
+            col: [float(np.median(values))] for col, values in normal.items()
+        }
+        row.update({col: [val] for col, val in overrides.items()})
+        row["Metadata_cell_id"] = ["candidate"]
+        return pd.concat([profiles, pd.DataFrame(row)], ignore_index=True)
+
+    cases = {
+        "Metadata_cqc_clustered_nuclei_is_outlier": _append_row(
+            {
+                "Nuclei_Intensity_MassDisplacement_DNA": 5.0,
+                "Nuclei_Intensity_IntegratedIntensity_DNA": 5.0,
+            }
+        ),
+        "Metadata_cqc_low_solidity_nuclei_is_outlier": _append_row(
+            {"Nuclei_AreaShape_Solidity": 0.3}
+        ),
+        "Metadata_cqc_cells_multiple_nuclei_is_outlier": _append_row(
+            {"Cells_Intensity_IntegratedIntensity_DNA": 5.0}
+        ),
+    }
+    for expected_col, case_profiles in cases.items():
+        flagged = flag_outliers(case_profiles)
+        assert flagged[expected_col].iloc[-1], (
+            f"expected the constructed candidate row to trip {expected_col}"
+        )
+        other_cols = [c for c in flagged.columns if c.endswith("_is_outlier")]
+        other_cols.remove(expected_col)
+        assert not flagged.loc[flagged.index[-1], other_cols].any(), (
+            f"candidate row for {expected_col} unexpectedly tripped another "
+            "condition too -- the synthetic case isn't isolating that "
+            "condition's features"
+        )
 
 
 def test_drop_flagged_outliers_removes_only_flagged_rows() -> None:

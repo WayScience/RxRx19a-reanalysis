@@ -28,10 +28,10 @@ MORPHOLOGICAL_FEATURE_PREFIXES = (
 )
 CONTROL_PERTURBATION = "control"
 
-# Default perturbation labels matching rerx.pycytominer's
+# Default perturbation labels matching rerx.qc_pycytominer's
 # RXRX_CONTROL_MOCK / RXRX_CONTROL_ACTIVE_UNTREATED (duplicated here as
 # plain literals, not imported, to avoid a pycytominer<->buscar import
-# cycle -- rerx.pycytominer already imports CONTROL_PERTURBATION from
+# cycle -- rerx.qc_pycytominer already imports CONTROL_PERTURBATION from
 # this module).
 TARGET_STATE = "mock"
 REF_STATE = "active_untreated"
@@ -49,7 +49,7 @@ class BuscarConfig:
         Disease (reference) perturbation label -- a value of
         ``perturbation_col`` (plan.md section 19's "viral control";
         default ``"active_untreated"``, matching
-        :data:`rerx.pycytominer.RXRX_CONTROL_ACTIVE_UNTREATED`). In
+        :data:`rerx.qc_pycytominer.RXRX_CONTROL_ACTIVE_UNTREATED`). In
         buscar's control vocabulary this is the negative control
         (disease + no effective treatment; DMSO-vehicle in other
         screens), and the on-score's normalization anchor: its own
@@ -57,13 +57,13 @@ class BuscarConfig:
     target_state : str
         Healthy (target) perturbation label -- a value of
         ``perturbation_col`` (plan.md section 19's "mock"; default
-        ``"mock"``, matching :data:`rerx.pycytominer.RXRX_CONTROL_MOCK`).
+        ``"mock"``, matching :data:`rerx.qc_pycytominer.RXRX_CONTROL_MOCK`).
         In buscar's control vocabulary this is the positive control
         (the healthy state we want treatments to move cells toward).
     perturbation_col : str
         Metadata column holding condition identifiers (default
         ``"Metadata_perturbation"``, added by
-        :func:`rerx.pycytominer.add_perturbation_column`).
+        :func:`rerx.qc_pycytominer.add_perturbation_column`).
     state_col : str | None
         Metadata column holding cell state, if different from
         ``perturbation_col``. Left ``None`` by default: RxRx19a's
@@ -300,7 +300,7 @@ def run_buscar_for_plate(  # noqa: PLR0913, PLR0917
     plate_profiles : pd.DataFrame
         One plate's annotated cell profiles, carrying
         ``Metadata_perturbation`` (see
-        :func:`rerx.pycytominer.add_perturbation_column`) and morphology
+        :func:`rerx.qc_pycytominer.add_perturbation_column`) and morphology
         feature columns.
     dest_dir : Path
         ``buscar/<profiler>`` directory for this plate's outputs.
