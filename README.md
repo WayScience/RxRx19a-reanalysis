@@ -538,7 +538,7 @@ you port this pipeline to a different imaging dataset:
   own control labels to the same three-column pattern:
   `Metadata_rxrx_control_type`, `Metadata_pycytominer_control_type`,
   `Metadata_buscar_state`).
-- **CellProfiler pipeline** — `pipelines/rxrx19a.cppipe` is tuned for
+- **CellProfiler pipeline** — `pipelines/rxrx19a_updated.cppipe` is tuned for
   this dataset's cell type and stains. A new dataset needs its own
   `.cppipe`, built and validated the same way.
 - **Batching unit** — `rerx.cytotable.plate_partitions`, as described

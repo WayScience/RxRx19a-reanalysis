@@ -99,7 +99,9 @@ def _task_dir(shard_id: str) -> Path:
 
 
 def _pipeline_path() -> Path:
-    return REPO / "pipelines" / "rxrx19a.cppipe"
+    from rerx.cellprofiler import CELLPROFILER_PIPELINE
+
+    return REPO / CELLPROFILER_PIPELINE
 
 
 def cmd_prepare() -> None:
@@ -1059,9 +1061,7 @@ def _tool_versions_and_hashes() -> dict:
 
     return {
         "cellprofiler_version": None,  # filled from the container at run time
-        "cellprofiler_pipeline_hash": hash_if_exists(
-            REPO / "pipelines" / "rxrx19a.cppipe"
-        ),
+        "cellprofiler_pipeline_hash": hash_if_exists(_pipeline_path()),
         "cellprofiler_container_hash": hash_if_exists(SIF),
         "morphem_model_revision": MORPHEM_MODEL_REVISION,
         "morphem_container_hash": hash_if_exists(MORPHEM_SIF),

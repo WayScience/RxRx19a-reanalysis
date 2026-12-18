@@ -49,6 +49,7 @@ from PIL import Image
 
 from rerx.catalog import build_run_catalog
 from rerx.cellprofiler import (
+    CELLPROFILER_PIPELINE,
     cellprofiler_version_command,
     run_cellprofiler_shard,
     shard_image_sets,
@@ -71,7 +72,7 @@ from rerx.runs import Run, make_run_dir, make_run_id
 from rerx.validate import check_sqlite_integrity, validate_pilot_run
 
 CELLPROFILER_IMAGE = "cellprofiler/cellprofiler:4.2.8"
-PIPELINE_PATH = Path(__file__).resolve().parent.parent / "pipelines" / "rxrx19a.cppipe"
+PIPELINE_PATH = Path(__file__).resolve().parent.parent / CELLPROFILER_PIPELINE
 
 PILOT_WELLS = [
     ("A01", "Mock", ""),

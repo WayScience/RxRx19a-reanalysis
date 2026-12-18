@@ -3,7 +3,7 @@ CellProfiler execution for ReRx: sharding, staging, container invocation.
 
 Implements plan.md sections 11-12: build shards of nearby image sets, stage
 their source PNGs into a task scratch directory, run the pinned
-``pipelines/rxrx19a.cppipe`` pipeline through the Apptainer/Singularity
+``pipelines/rxrx19a_updated.cppipe`` pipeline through the Apptainer/Singularity
 container on Alpine (or Docker locally for testing), and collect the
 per-shard SQLite database and mask TIFFs it writes.
 
@@ -26,7 +26,10 @@ from rerx.metadata import CHANNELS, ImageSetID
 # Container image path/tag; overridden per environment (Alpine .sif path,
 # or a Docker tag for local testing).
 CELLPROFILER_CONTAINER_IMAGE = "containers/cellprofiler.sif"
-CELLPROFILER_PIPELINE = Path("pipelines/rxrx19a.cppipe")
+# The production pipeline: the original settings plus the segmentation changes
+# from PR #18 (Shape declumping, Watershed - Gradient cells) and its extra
+# measurements. ``pipelines/rxrx19a.cppipe`` is kept as the earlier version.
+CELLPROFILER_PIPELINE = Path("pipelines/rxrx19a_updated.cppipe")
 
 Runtime = Literal["apptainer", "docker"]
 
@@ -220,7 +223,7 @@ def cellprofiler_command(  # noqa: PLR0913, PLR0917
     output_dir : Path
         Directory CellProfiler writes SQLite + mask TIFFs into.
     pipeline_path : Path
-        Pinned pipeline file (``pipelines/rxrx19a.cppipe``). Resolved to an
+        Pinned pipeline file (``pipelines/rxrx19a_updated.cppipe``). Resolved to an
         absolute path and its parent directory is bound into the container
         (a relative path is meaningless once ``-p`` crosses the container
         boundary, and CellProfiler needs the file itself reachable).
