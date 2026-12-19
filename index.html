@@ -883,12 +883,12 @@ you port this pipeline to a different imaging dataset:</p>
 <ul class="simple">
 <li><p><strong>Metadata schema and channel layout</strong> — <code class="docutils literal notranslate"><span class="pre">src/rerx/metadata.py</span></code> (URL
 format, column names, five-channel naming).</p></li>
-<li><p><strong>Control taxonomy</strong> — <code class="docutils literal notranslate"><span class="pre">src/rerx/pycytominer.py</span></code>’s
+<li><p><strong>Control taxonomy</strong> — <code class="docutils literal notranslate"><span class="pre">src/rerx/qc_pycytominer.py</span></code>’s
 <code class="docutils literal notranslate"><span class="pre">RXRX_CONTROL_*</span></code> constants and <code class="docutils literal notranslate"><span class="pre">rxrx_control_type</span></code> (map your dataset’s
 own control labels to the same three-column pattern:
 <code class="docutils literal notranslate"><span class="pre">Metadata_rxrx_control_type</span></code>, <code class="docutils literal notranslate"><span class="pre">Metadata_pycytominer_control_type</span></code>,
 <code class="docutils literal notranslate"><span class="pre">Metadata_buscar_state</span></code>).</p></li>
-<li><p><strong>CellProfiler pipeline</strong> — <code class="docutils literal notranslate"><span class="pre">pipelines/rxrx19a.cppipe</span></code> is tuned for
+<li><p><strong>CellProfiler pipeline</strong> — <code class="docutils literal notranslate"><span class="pre">pipelines/rxrx19a_updated.cppipe</span></code> is tuned for
 this dataset’s cell type and stains. A new dataset needs its own
 <code class="docutils literal notranslate"><span class="pre">.cppipe</span></code>, built and validated the same way.</p></li>
 <li><p><strong>Batching unit</strong> — <code class="docutils literal notranslate"><span class="pre">rerx.cytotable.plate_partitions</span></code>, as described
