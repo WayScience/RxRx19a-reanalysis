@@ -133,6 +133,15 @@ rxrx19a-full-20261015T223716Z-g83c9641/
 ```
 
 Original source PNGs, segmentation masks, and CellProfiler SQLite working files are not part of this published results tree.
+
+New runs also write `quality_control/image_quality/experiment=<e>/plate=<p>/<shard_id>.parquet`.
+It has one row per site, with image quality metrics and DoG blob features for all five channels.
+cp-anywhere measures the `ImageQuality_*`, `Intensity_*`, and `Threshold_*` columns, such as focus, saturation, and background.
+dogscope measures the `DoG_*` columns.
+They come from the source images, so they do not depend on segmentation.
+The files only record numbers: nothing is flagged or dropped from them.
+The catalog registers them as the `image_quality` table.
+The run above predates this output.
 The cell crops and measurement tables are the durable image-derived results here.
 
 ### Browse the data with DuckDB

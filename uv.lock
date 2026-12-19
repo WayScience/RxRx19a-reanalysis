@@ -1268,6 +1268,32 @@ toml = [
 ]
 
 [[package]]
+name = "cp-anywhere"
+version = "0.0.9"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "numpy" },
+    { name = "pandas", version = "2.2.3", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
+    { name = "pandas", version = "2.3.3", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
+    { name = "pillow" },
+    { name = "pyarrow" },
+    { name = "tifffile" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/ec/4c/38ab58184335fc067450c5d115279c6300ec3ecd906511c6c0e44ccd2a4f/cp_anywhere-0.0.9.tar.gz", hash = "sha256:ef1f0f4e96dfea5629b751cc76df9a30819b30a1cd8d478db3b6289bc6118974", size = 51201153, upload-time = "2026-12-19T01:27:30.195Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/02/28/2589cf0a026969d1b24f81b4f9c6fad8dcb27ae6e7f9fe68ae7afc70f32f/cp_anywhere-0.0.9-cp311-abi3-macosx_10_12_x86_64.whl", hash = "sha256:ea2134c1dabad0c69c16ac1d43cc0c30cb9f35d7b87aad58d2750383c0203057", size = 51437734, upload-time = "2026-12-19T01:27:13.413Z" },
+    { url = "https://files.pythonhosted.org/packages/a6/78/8bae3f4570152ce627db135ad5eada052102665909b1731f6b1ace3e6457/cp_anywhere-0.0.9-cp311-abi3-macosx_11_0_arm64.whl", hash = "sha256:ad2de64024bf5da7d5690dd84553cd4eff1c322d81cb7ec816cfff6d7b9e0c3e", size = 51327577, upload-time = "2026-12-19T01:27:16.502Z" },
+    { url = "https://files.pythonhosted.org/packages/8b/7d/33619bf014bc5c93dc2923e6dbb58223d17ba39cab36c71e422d10fccca6/cp_anywhere-0.0.9-cp311-abi3-manylinux2014_aarch64.manylinux_2_17_aarch64.whl", hash = "sha256:0a83eebf2f9146518a3c89ee57d4341e54ff8dc1d25abd14879908692035ade9", size = 51466171, upload-time = "2026-12-19T01:27:20.539Z" },
+    { url = "https://files.pythonhosted.org/packages/cb/e1/5dae6ed4626a02b3e29ddac3219ac6b301d0b02edbe2399d9ca8e46779d0/cp_anywhere-0.0.9-cp311-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:1269cd95e25e32c5a0d06331363be40f7a3081f4ce40f630d3e880d6e8962eb7", size = 51565481, upload-time = "2026-12-19T01:27:23.418Z" },
+    { url = "https://files.pythonhosted.org/packages/22/55/eb961c1e2bbdd6d847455bb02ccacceece25a6dc452c1aebcf8e6d573068/cp_anywhere-0.0.9-cp311-abi3-win_amd64.whl", hash = "sha256:ddecf41f8f093b0bbcc846ae3457a9aafcd8a997c9b3bd6d93a52b4e565b5de7", size = 51344316, upload-time = "2026-12-19T01:27:27.012Z" },
+]
+
+[package.optional-dependencies]
+dogscope = [
+    { name = "dogscope" },
+]
+
+[[package]]
 name = "cryptography"
 version = "50.0.1"
 source = { registry = "https://pypi.org/simple" }
@@ -1529,6 +1555,26 @@ source = { registry = "https://pypi.org/simple" }
 sdist = { url = "https://files.pythonhosted.org/packages/ae/ed/aefcc8cd0ba62a0560c3c18c33925362d46c6075480bfa4df87b28e169a9/docutils-0.21.2.tar.gz", hash = "sha256:3a6b18732edf182daa3cd12775bbb338cf5691468f91eeeb109deff6ebfa986f", size = 2204444, upload-time = "2024-04-23T18:57:18.24Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/8f/d7/9322c609343d929e75e7e5e6255e614fcc67572cfd083959cdef3b7aad79/docutils-0.21.2-py3-none-any.whl", hash = "sha256:dafca5b9e384f0e419294eb4d2ff9fa826435bf15f15b7bd45723e8ad76811b2", size = 587408, upload-time = "2024-04-23T18:57:14.835Z" },
+]
+
+[[package]]
+name = "dogscope"
+version = "0.0.2"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "fire" },
+    { name = "numpy" },
+    { name = "pandas", version = "2.2.3", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
+    { name = "pandas", version = "2.3.3", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
+    { name = "pyarrow" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/06/14/0345da46cf46673be05a047422bc266684598ff7e0d7a24530ecee6490c2/dogscope-0.0.2.tar.gz", hash = "sha256:47dd13dfed2a60e936f0327bee9e60470d4a1d9c7990287e5ce0c266ae4d9eaa", size = 37926, upload-time = "2026-12-15T20:03:12.882Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/3b/fd/873fd8d17680d4e391fab564af0b818ed63a1361bc72e661b623dd41e675/dogscope-0.0.2-cp311-abi3-macosx_10_12_x86_64.whl", hash = "sha256:3635433cce41f6abff65c6247b8990559cced6fdf55b0005cb6696082fdc6eb0", size = 325443, upload-time = "2026-12-15T20:03:06.242Z" },
+    { url = "https://files.pythonhosted.org/packages/28/91/502da68b7cf3e65f212c86d77e8bcca45838bab29a9fe9bc69df4b6b8a62/dogscope-0.0.2-cp311-abi3-macosx_11_0_arm64.whl", hash = "sha256:4bb154a18dae54f9c2ecc905d5f26463ef75edc035643976a14732850f41246d", size = 324529, upload-time = "2026-12-15T20:03:07.687Z" },
+    { url = "https://files.pythonhosted.org/packages/40/73/a2a9719a6f2e04390534580ec32704ff772326aab1f0e491e47960b1ae96/dogscope-0.0.2-cp311-abi3-manylinux2014_aarch64.manylinux_2_17_aarch64.whl", hash = "sha256:abc1c5f123249c8d5ba64b3b1c3ca92776129c13064264052fd23fb409f60be4", size = 351529, upload-time = "2026-12-15T20:03:08.939Z" },
+    { url = "https://files.pythonhosted.org/packages/35/29/d6df0da0d5a9ce1d498c4f03e33ea49d20205829fe791d9d22cef5fd3f0e/dogscope-0.0.2-cp311-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:33bd6e9726c8cf325126ffa2e2dc48c9b306086c3d7e1fe5ce7085d192c2028e", size = 367154, upload-time = "2026-12-15T20:03:10.547Z" },
+    { url = "https://files.pythonhosted.org/packages/ea/d5/36811340acf4422881991c05e150f7620825e18c413621522815cb2bf19b/dogscope-0.0.2-cp311-abi3-win_amd64.whl", hash = "sha256:66ea588ce5acc4fe0d0919de824903fa49fbbbac0e5544d082c4f4c0cef5d711", size = 216301, upload-time = "2026-12-15T20:03:11.772Z" },
 ]
 
 [[package]]
@@ -5555,6 +5601,7 @@ source = { editable = "." }
 dependencies = [
     { name = "buscar" },
     { name = "cosmicqc" },
+    { name = "cp-anywhere", extra = ["dogscope"] },
     { name = "cytodataframe" },
     { name = "cytotable" },
     { name = "duckdb" },
@@ -5594,6 +5641,7 @@ notebooks = [
 requires-dist = [
     { name = "buscar", git = "https://github.com/WayScience/buscar.git" },
     { name = "cosmicqc", specifier = ">=1.1.3" },
+    { name = "cp-anywhere", extras = ["dogscope"], specifier = ">=0.0.9" },
     { name = "cytodataframe", specifier = ">=0.3.5" },
     { name = "cytotable", specifier = ">=1.2.6" },
     { name = "duckdb", specifier = ">=1.5.5" },

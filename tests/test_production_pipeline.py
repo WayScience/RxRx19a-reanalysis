@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import importlib.util
+import itertools
 import json
 from pathlib import Path
 from types import SimpleNamespace
@@ -164,6 +165,30 @@ def test_partitioned_morphem_shards_are_written_once(
     assert len(list(root.glob("*/*/*.parquet"))) == 2
 
 
+def _stage_quality_shard(
+    tasks, shard_id: str, experiment: str = "HRCE-1", plate: str = "1"
+) -> Path:
+    """Write one shard's image quality file in its plate partition."""
+    path = (
+        tasks.RUN_DIR
+        / "quality_control"
+        / "image_quality"
+        / f"experiment={experiment}"
+        / f"plate={plate}"
+        / f"{shard_id}.parquet"
+    )
+    path.parent.mkdir(parents=True, exist_ok=True)
+    pd.DataFrame(
+        {
+            "Metadata_site_id": [f"{experiment}_{plate}_A01_1"],
+            "Image_Metadata_Experiment": [experiment],
+            "Image_Metadata_Plate": [plate],
+            "ImageQuality_FocusScore_DNA": [1.0],
+        }
+    ).to_parquet(path, index=False)
+    return path
+
+
 def _stage_one_plate_fixture(
     tasks, plate_id: str = "HRCE-1-Plate1"
 ) -> tuple[str, Path, Path]:
@@ -212,6 +237,7 @@ def _stage_one_plate_fixture(
     for path in (crops, sqlite):
         path.parent.mkdir(parents=True)
         path.write_bytes(b"valid fixture placeholder")
+    _stage_quality_shard(tasks, shard_id)
     selected = (
         tasks.RUN_DIR
         / "profiles"
@@ -599,6 +625,13 @@ def test_complete_full_rejects_missing_artifacts_and_unplanned_shards(
         catalog_path.write_text("test catalog")
 
     monkeypatch.setattr(catalog, "build_run_catalog", fake_catalog)
+    # A missing image quality shard must block completion.
+    quality = _stage_quality_shard(tasks, shard_id)
+    quality.unlink()
+    with pytest.raises(ValueError, match="image_quality"):
+        tasks.cmd_complete_full()
+    assert not (tasks.RUN_DIR / "_SUCCESS").exists()
+    _stage_quality_shard(tasks, shard_id)
     # A missing morphem shard must block completion.
     me.unlink()
     with pytest.raises(ValueError, match="morphem"):
@@ -619,7 +652,7 @@ def test_complete_full_rejects_missing_artifacts_and_unplanned_shards(
     assert not (tasks.RUN_DIR / "_SUCCESS").exists()
 
 
-def test_full_plate_finalization_runs_real_analysis_on_small_fixture(
+def test_full_plate_finalization_runs_real_analysis_on_small_fixture(  # noqa: PLR0915
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
     """Exercise real per-plate normalization, buscar, fusion, and catalog."""
@@ -682,6 +715,7 @@ def test_full_plate_finalization_runs_real_analysis_on_small_fixture(
         crop_frame[f"crop_w{channel}_jpeg"] = jpeg
     crop_frame.to_parquet(crop_path, index=False)
     sqlite_path.write_bytes(b"synthetic fixture; validation tested separately")
+    _stage_quality_shard(tasks, shard_id, plate="25")
     monkeypatch.setattr(
         tasks, "_validate_run_streaming", lambda *_args, **_kwargs: {"passed": True}
     )
@@ -817,3 +851,74 @@ def test_planned_shards_require_all_four_artifacts(
     cp[0].write_bytes(b"")
     with pytest.raises(ValueError, match=r"cytotable.*empty"):
         tasks._verify_planned_shards(expected, cp, crops, morphem, sqlite)
+
+
+def test_planned_shards_require_image_quality_when_asked(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    tasks = _load_tasks(monkeypatch, tmp_path)
+    expected = {"shard-0000", "shard-0001"}
+    groups = {
+        name: [tmp_path / name / f"{sid}.parquet" for sid in expected]
+        for name in ("cytotable", "crops", "morphem", "quality")
+    }
+    sqlite = [tmp_path / sid / "output" / "DefaultDB.sqlite" for sid in expected]
+    for path in [*itertools.chain.from_iterable(groups.values()), *sqlite]:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(b"data")
+    args = (expected, groups["cytotable"], groups["crops"], groups["morphem"], sqlite)
+    tasks._verify_planned_shards(*args, quality=groups["quality"])
+    with pytest.raises(ValueError, match=r"image_quality.*missing"):
+        tasks._verify_planned_shards(*args, quality=groups["quality"][1:])
+    # Plate finalize does not pass quality, so it never waits on that step.
+    tasks._verify_planned_shards(*args)
+
+
+def test_quality_task_writes_one_partitioned_file_per_shard(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    import numpy as np
+    from PIL import Image
+
+    from rerx.image_quality import CHANNEL_NAMES
+    from rerx.metadata import ImageSetID
+
+    tasks = _load_tasks(monkeypatch, tmp_path)
+    shard_id = "HRCE-1-Plate2-0000"
+    rows = [
+        {"experiment": "HRCE-1", "plate": "2", "well": "A01", "site": site}
+        for site in (1, 2)
+    ]
+    plans = tasks.RUN_DIR / "shard-plans"
+    plans.mkdir(parents=True)
+    (plans / f"{shard_id}.json").write_text(json.dumps(rows))
+    rng = np.random.default_rng(1)
+    for row in rows:
+        ids = ImageSetID(
+            str(row["experiment"]),
+            str(row["plate"]),
+            str(row["well"]),
+            int(row["site"]),
+        )
+        for channel in CHANNEL_NAMES:
+            path = tasks.SOURCE / ids.image_path(channel)
+            path.parent.mkdir(parents=True, exist_ok=True)
+            Image.fromarray(rng.integers(0, 255, (64, 64), dtype=np.uint8)).save(path)
+
+    tasks.cmd_quality(shard_id)
+
+    dest = (
+        tasks.RUN_DIR
+        / "quality_control"
+        / "image_quality"
+        / "experiment=HRCE-1"
+        / "plate=2"
+        / f"{shard_id}.parquet"
+    )
+    frame = pd.read_parquet(dest)
+    assert frame["Metadata_site_id"].tolist() == ["HRCE-1_2_A01_1", "HRCE-1_2_A01_2"]
+    assert "ImageQuality_FocusScore_Golgi" in frame.columns
+    assert "DoG_BrightBlobCount_Actin" in frame.columns
+    tasks.cmd_quality(shard_id)  # a retry replaces the file
+    assert len(pd.read_parquet(dest)) == 2
+    assert not list(dest.parent.glob("*.tmp"))

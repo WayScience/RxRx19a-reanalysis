@@ -347,3 +347,25 @@ def test_catalog_rejects_incompatible_schemas(tmp_path: Path) -> None:
             tmp_path / "data",
             tables={"profiles": "*.parquet"},
         )
+
+
+def test_build_run_catalog_registers_image_quality(tmp_path: Path) -> None:
+    quality_dir = (
+        tmp_path
+        / "run"
+        / "quality_control"
+        / "image_quality"
+        / "experiment=E"
+        / "plate=1"
+    )
+    quality_dir.mkdir(parents=True)
+    pd.DataFrame(
+        {"Metadata_site_id": ["E_1_A01_1", "E_1_A01_2"], "FocusScore": [1.0, 2.0]}
+    ).to_parquet(quality_dir / "shard0.parquet", index=False)
+
+    result = build_run_catalog(
+        tmp_path / "run", tmp_path / "c.ducklake", tmp_path / "d"
+    )
+
+    table = next(t for t in result.tables if t.table == "image_quality")
+    assert table.row_count == 2

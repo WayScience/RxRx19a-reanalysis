@@ -75,6 +75,22 @@ process CELLPROFILER {
     """
 }
 
+process QUALITY {
+    tag "${shard_id}"
+
+    input:
+    val shard_id
+
+    output:
+    val shard_id, emit: ids
+
+    script:
+    """
+    ${rerxEnv}
+    ${params.python} ${params.repo}/scripts/rerx_tasks.py quality ${shard_id}
+    """
+}
+
 process CYTOTABLE {
     tag "${shard_id}"
 
@@ -177,6 +193,9 @@ process FINALIZE {
 workflow {
     PREPARE()
     CELLPROFILER(PREPARE.out.ids.splitText { it.trim() })
+    // Image quality reads the source PNGs that CELLPROFILER staged, so it
+    // runs beside CYTOTABLE and the rest of the chain. Completion waits for it.
+    QUALITY(CELLPROFILER.out.ids)
     CYTOTABLE(CELLPROFILER.out.ids)
     CROPS(CYTOTABLE.out.ids)
     MORPHEM(CROPS.out.ids)
@@ -191,8 +210,8 @@ workflow {
             .groupTuple()
             .map { key, shard_ids -> key.getGroupTarget() }
         FINALIZE_PLATE(plate_ids)
-        COMPLETE_FULL(FINALIZE_PLATE.out.ids.collect())
+        COMPLETE_FULL(FINALIZE_PLATE.out.ids.collect().combine(QUALITY.out.ids.collect()))
     } else {
-        FINALIZE(MORPHEM.out.ids.collect())
+        FINALIZE(MORPHEM.out.ids.collect().combine(QUALITY.out.ids.collect()))
     }
 }
