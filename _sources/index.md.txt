@@ -14,4 +14,5 @@ maxdepth: 3
 ---
 python-api
 segmentation-config-check
+reports
 ```
