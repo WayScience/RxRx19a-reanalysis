@@ -60,7 +60,9 @@ def test_site_quality_does_not_decide_pass_or_fail() -> None:
 
 
 def test_blank_images_still_get_a_row_without_an_error() -> None:
-    blank = {name: np.zeros((64, 64), dtype=np.uint8) for name in CHANNEL_NAMES.values()}
+    blank = {
+        name: np.zeros((64, 64), dtype=np.uint8) for name in CHANNEL_NAMES.values()
+    }
     row = measure_site_quality(blank)
     assert row["quality_error"] is None
     assert "ImageQuality_FocusScore_DNA" in row
@@ -70,8 +72,9 @@ def test_mismatched_channel_shapes_are_recorded_not_raised() -> None:
     images = _channels()
     images["Actin"] = images["Actin"][:50]
     row = measure_site_quality(images)
-    assert "Actin" in row["quality_error"]
-    assert "shape" in row["quality_error"]
+    error = str(row["quality_error"])
+    assert "Actin" in error
+    assert "shape" in error
 
 
 def test_shard_quality_has_one_row_per_site_with_ids(tmp_path: Path) -> None:

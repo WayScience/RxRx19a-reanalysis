@@ -15,12 +15,16 @@ metrics. Use the table to pick bounds later.
 
 from collections.abc import Mapping, Sequence
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 import numpy as np
 import pandas as pd
 from PIL import Image
 
 from rerx.metadata import ImageSetID
+
+if TYPE_CHECKING:
+    from cp_anywhere.quality import QcProfile
 
 # Channel names follow the NamesAndTypes assignment in pipelines/*.cppipe,
 # so ``ImageQuality_*_DNA`` here lines up with CellProfiler's
@@ -47,16 +51,14 @@ IMAGE_QUALITY_ID_COLUMNS: tuple[str, ...] = (
 _CAPTURE_PROFILE_BOUND = -1e300
 
 
-def _capture_profile() -> "object":
+def _capture_profile() -> "QcProfile":
     from cp_anywhere import quality
 
     return quality.QcProfile.from_criteria(
         name="rerx-capture-only",
         version="1",
         criteria=[
-            quality.QcCriterion(
-                "DNA", "MaxIntensity", minimum=_CAPTURE_PROFILE_BOUND
-            )
+            quality.QcCriterion("DNA", "MaxIntensity", minimum=_CAPTURE_PROFILE_BOUND)
         ],
     )
 
@@ -80,7 +82,7 @@ def measure_site_quality(images: Mapping[str, np.ndarray]) -> dict[str, object]:
     """
     from cp_anywhere import measure_dog, quality
 
-    report = quality.assess_image(images, _capture_profile())  # type: ignore[arg-type]
+    report = quality.assess_image(images, _capture_profile())
     structural = [r.detail for r in report.reasons if r.kind == "structural"]
     row: dict[str, object] = dict(report.metrics)
     row.update(measure_dog(images).features["Image"])
@@ -93,7 +95,9 @@ def _load_site_images(ids: ImageSetID, source_root: Path) -> dict[str, np.ndarra
     for channel, name in CHANNEL_NAMES.items():
         path = source_root / ids.image_path(channel)
         if not path.is_file():
-            raise FileNotFoundError(f"missing w{channel} image for {ids.site_id}: {path}")
+            raise FileNotFoundError(
+                f"missing w{channel} image for {ids.site_id}: {path}"
+            )
         with Image.open(path) as handle:
             images[name] = np.asarray(handle)
     return images
