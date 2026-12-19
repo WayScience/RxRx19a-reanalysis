@@ -11,6 +11,7 @@
 # documentation root, use os.path.abspath to make it absolute, like shown here.
 #
 import pathlib
+import shutil
 import sys
 
 basedir = str(pathlib.Path(__file__).parent.parent.parent.resolve())
@@ -83,3 +84,23 @@ autodoc_preserve_defaults = True
 
 # enable anchor creation
 myst_heading_anchors = 3
+
+# the README links to the HTML reports with plain relative paths; keep them as
+# links instead of treating them as missing documents
+myst_all_links_external = True
+
+
+def _copy_reports(app, exception):  # noqa: ANN001, ANN202
+    """Publish the self-contained HTML reports at ``<site>/reports/``."""
+    if exception is not None or app.builder.name != "html":
+        return
+    source = pathlib.Path(app.confdir).parents[1] / "reports"
+    target = pathlib.Path(app.outdir) / "reports"
+    target.mkdir(exist_ok=True)
+    for report in sorted(source.glob("*.html")):
+        shutil.copy2(report, target / report.name)
+
+
+def setup(app) -> None:  # noqa: ANN001
+    """Register the build hook that copies the reports."""
+    app.connect("build-finished", _copy_reports)
