@@ -31,7 +31,7 @@ class PlateSummary:
         Cells annotated before coSMicQC filtering.
     n_cells_flagged_outlier : int
         Cells coSMicQC flagged and dropped (see
-        :func:`rerx.pycytominer.flag_outliers`). 0 when the default
+        :func:`rerx.qc_pycytominer.flag_outliers`). 0 when the default
         nuclei QC thresholds don't apply.
     n_cells_normalized : int
         Cells remaining after normalization (post-QC-filter).

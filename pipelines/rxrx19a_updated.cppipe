@@ -316,7 +316,7 @@ SaveImages:[module_num:20|svn_version:'Unknown'|variable_revision_number:16|show
     How to save the series:T (Time)
     Save with lossless compression?:Yes
 
-ExportToDatabase:[module_num:21|svn_version:'Unknown'|variable_revision_number:28|show_window:False|notes:['ReRx: per-shard SQLite, one table per object type, per-image means kept (used by site-level QC), object relationships exported for compartment joins (plan sections 12-13).']|batch_state:array([], dtype=uint8)|enabled:True|wants_pause:False]
+ExportToDatabase:[module_num:21|svn_version:'Unknown'|variable_revision_number:28|show_window:False|notes:['ReRx: per-shard SQLite, one table per object type, per-image means off because the added measurements would pass the SQLite 2000-column limit on Per_Image (site-level QC reads the Image_ImageQuality columns, which are kept), object relationships exported for compartment joins (plan sections 12-13).']|batch_state:array([], dtype=uint8)|enabled:True|wants_pause:False]
     Database type:SQLite
     Database name:DefaultDB
     Add a prefix to table names?:No
@@ -327,7 +327,7 @@ ExportToDatabase:[module_num:21|svn_version:'Unknown'|variable_revision_number:2
     Username:
     Password:
     Name the SQLite database file:cells.sqlite
-    Calculate the per-image mean values of object measurements?:Yes
+    Calculate the per-image mean values of object measurements?:No
     Calculate the per-image median values of object measurements?:No
     Calculate the per-image standard deviation values of object measurements?:No
     Calculate the per-well mean values of object measurements?:No

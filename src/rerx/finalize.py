@@ -24,11 +24,11 @@ import pandas as pd
 
 from rerx.buscar import BuscarConfig, PlateBuscarResult, run_buscar_for_plate
 from rerx.diagnostics import stage
-from rerx.pycytominer import add_perturbation_column, annotate_profiles
-from rerx.pycytominer import drop_flagged_outliers as _drop_flagged_outliers
-from rerx.pycytominer import flag_outliers as _flag_outliers
-from rerx.pycytominer import normalize_profiles as _normalize_profiles
-from rerx.pycytominer import select_features as _select_features
+from rerx.qc_pycytominer import add_perturbation_column, annotate_profiles
+from rerx.qc_pycytominer import drop_flagged_outliers as _drop_flagged_outliers
+from rerx.qc_pycytominer import flag_outliers as _flag_outliers
+from rerx.qc_pycytominer import normalize_profiles as _normalize_profiles
+from rerx.qc_pycytominer import select_features as _select_features
 from rerx.validate import ControlSeparationResult, check_control_separation
 
 
@@ -44,14 +44,14 @@ class PlateFinalizeResult:
     plate : str
         Plate id.
     annotated : pd.DataFrame
-        Profiles after :func:`rerx.pycytominer.annotate_profiles` and
-        :func:`rerx.pycytominer.add_perturbation_column`.
+        Profiles after :func:`rerx.qc_pycytominer.annotate_profiles` and
+        :func:`rerx.qc_pycytominer.add_perturbation_column`.
     normalized : pd.DataFrame
-        Output of :func:`rerx.pycytominer.normalize_profiles`.
+        Output of :func:`rerx.qc_pycytominer.normalize_profiles`.
     normalized_path : Path
         Where the normalized profiles were written.
     feature_selected : pd.DataFrame
-        Output of :func:`rerx.pycytominer.select_features`.
+        Output of :func:`rerx.qc_pycytominer.select_features`.
     feature_selected_path : Path
         Where the feature-selected profiles were written.
     control_separation : ControlSeparationResult | None

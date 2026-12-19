@@ -30,7 +30,7 @@ from pathlib import Path
 import pandas as pd
 
 from rerx.fuse import fuse_features, fusion_metadata
-from rerx.pycytominer import flag_outliers
+from rerx.qc_pycytominer import flag_outliers
 
 MORPH_PREFIXES = ("Cells_", "Cytoplasm_", "Nuclei_")
 SACCT_FIELD_COUNT = 4

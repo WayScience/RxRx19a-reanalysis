@@ -16,7 +16,7 @@ classifiers = [
 dynamic = [ "version" ]
 dependencies = [
   "buscar",
-  "cosmicqc>=1.1.2",
+  "cosmicqc>=1.1.3",
   "cytodataframe>=0.3.5",
   "cytotable>=1.2.6",
   "duckdb>=1.5.5",
