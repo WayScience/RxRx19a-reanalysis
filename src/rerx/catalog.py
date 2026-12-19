@@ -36,6 +36,7 @@ CATALOG_TABLES: dict[str, str] = {
         "profiles/cellprofiler/feature_selected/**/*.parquet"
     ),
     "crops": "crops/cells/**/*.parquet",
+    "image_quality": "quality_control/image_quality/**/*.parquet",
     "morphem_raw": "profiles/morphem/raw/**/*.parquet",
     "morphem_normalized": "profiles/morphem/normalized/**/*.parquet",
     "fused_feature_selected": "profiles/fused/feature_selected/**/*.parquet",

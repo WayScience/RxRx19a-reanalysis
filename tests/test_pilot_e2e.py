@@ -66,6 +66,7 @@ from rerx.cytotable import (
     validate_unique_cell_ids,
     write_partitioned_profiles,
 )
+from rerx.image_quality import measure_shard_quality
 from rerx.metadata import ImageSetID
 from rerx.qc_pycytominer import annotate_profiles, normalize_profiles, select_features
 from rerx.runs import Run, make_run_dir, make_run_id
@@ -269,6 +270,19 @@ def test_full_local_pilot_pipeline(tmp_path: Path) -> None:  # noqa: PLR0915
         feature_selected.shape[1] < normalized.shape[1]
     )  # selection actually dropped columns
 
+    # Image quality is captured from the source PNGs, not CellProfiler output.
+    quality = measure_shard_quality(image_sets, source_root)
+    assert len(quality) == len(PILOT_WELLS)
+    quality_dir = (
+        run_dir_path
+        / "quality_control"
+        / "image_quality"
+        / "experiment=HRCE-1"
+        / "plate=25"
+    )
+    quality_dir.mkdir(parents=True)
+    quality.to_parquet(quality_dir / "shard0.parquet", index=False)
+
     # Frozen DuckLake catalog (plan.md section 20), then query back
     # through a completely fresh connection ("Anyone must still be able
     # to inspect the dataset with plain tools").
@@ -284,6 +298,7 @@ def test_full_local_pilot_pipeline(tmp_path: Path) -> None:  # noqa: PLR0915
         "cellprofiler_normalized",
         "cellprofiler_feature_selected",
         "crops",
+        "image_quality",
     } <= table_names
 
     con = duckdb.connect()
@@ -295,6 +310,9 @@ def test_full_local_pilot_pipeline(tmp_path: Path) -> None:  # noqa: PLR0915
         row_count = con.execute("SELECT COUNT(*) FROM chk.cellprofiler_raw").fetchone()
         assert row_count is not None
         assert row_count[0] == len(profiles)
+        quality_rows = con.execute("SELECT COUNT(*) FROM chk.image_quality").fetchone()
+        assert quality_rows is not None
+        assert quality_rows[0] == len(PILOT_WELLS)
     finally:
         con.close()
 
