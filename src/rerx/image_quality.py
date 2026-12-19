@@ -76,17 +76,25 @@ def measure_site_quality(images: Mapping[str, np.ndarray]) -> dict[str, object]:
     -------
     dict[str, object]
         ``ImageQuality_*`` and ``DoG_*`` values, plus ``quality_error``:
-        ``None`` normally, or text when cp-anywhere rejects the images
-        (for example channels of different shapes). A rejected site keeps
-        its DoG values and has no ``ImageQuality_*`` values.
+        ``None`` normally, or text when an input is rejected. cp-anywhere
+        rejects images that are not 2D or differ in shape. Such a site has
+        no measured values at all, because dogscope is not run on it.
+        dogscope rejects images it cannot process (for example a side
+        shorter than 40 pixels). That site keeps its ``ImageQuality_*``
+        values and has no ``DoG_*`` values.
     """
     from cp_anywhere import measure_dog, quality
 
     report = quality.assess_image(images, _capture_profile())
     structural = [r.detail for r in report.reasons if r.kind == "structural"]
+    if structural:
+        return {"quality_error": "; ".join(structural)}
     row: dict[str, object] = dict(report.metrics)
-    row.update(measure_dog(images).features["Image"])
-    row["quality_error"] = "; ".join(structural) if structural else None
+    try:
+        row.update(measure_dog(images).features["Image"])
+        row["quality_error"] = None
+    except ValueError as exc:
+        row["quality_error"] = f"dogscope: {exc}"
     return row
 
 
@@ -142,4 +150,15 @@ def measure_shard_quality(
         }
         row.update(measure_site_quality(_load_site_images(ids, source_root)))
         rows.append(row)
-    return pd.DataFrame(rows)
+    frame = pd.DataFrame(rows)
+    # Fix the Parquet types. A shard with no rejected site would otherwise
+    # write ``quality_error`` as an all-null column, which the catalog cannot
+    # combine with a shard whose error column holds text.
+    frame["quality_error"] = frame["quality_error"].astype("string")
+    measured = [
+        column
+        for column in frame.columns
+        if column not in IMAGE_QUALITY_ID_COLUMNS and column != "quality_error"
+    ]
+    frame[measured] = frame[measured].astype("float64")
+    return frame

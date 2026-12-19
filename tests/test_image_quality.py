@@ -9,6 +9,7 @@ import pandas as pd
 import pytest
 from PIL import Image
 
+from rerx.catalog import build_run_catalog
 from rerx.image_quality import (
     CHANNEL_NAMES,
     IMAGE_QUALITY_ID_COLUMNS,
@@ -77,6 +78,30 @@ def test_mismatched_channel_shapes_are_recorded_not_raised() -> None:
     assert "shape" in error
 
 
+def test_rejected_site_skips_dog_even_when_a_channel_is_too_short_for_it() -> None:
+    images = _channels()
+    images["Actin"] = images["Actin"][:32]  # below dogscope's 40-pixel minimum
+    row = measure_site_quality(images)
+    assert "Actin" in str(row["quality_error"])
+    assert not [key for key in row if key.startswith(("DoG_", "ImageQuality_"))]
+
+
+def test_non_2d_images_are_recorded_not_raised() -> None:
+    images = {
+        name: np.zeros((64, 64, 3), dtype=np.uint8) for name in CHANNEL_NAMES.values()
+    }
+    row = measure_site_quality(images)
+    assert row["quality_error"] is not None
+
+
+def test_dog_rejection_of_accepted_images_is_recorded_not_raised() -> None:
+    small = _channels(size=30)  # cp-anywhere accepts these, dogscope does not
+    row = measure_site_quality(small)
+    assert "dogscope" in str(row["quality_error"])
+    assert "ImageQuality_FocusScore_DNA" in row
+    assert not [key for key in row if key.startswith("DoG_")]
+
+
 def test_shard_quality_has_one_row_per_site_with_ids(tmp_path: Path) -> None:
     sites = [
         ImageSetID("HRCE-1", "2", "A01", 1),
@@ -123,3 +148,29 @@ def test_shard_quality_frame_round_trips_through_parquet(tmp_path: Path) -> None
     frame = measure_shard_quality([ids], tmp_path)
     frame.to_parquet(tmp_path / "q.parquet", index=False)
     assert pd.read_parquet(tmp_path / "q.parquet").shape == frame.shape
+
+
+def test_catalog_registers_shards_with_and_without_rejected_sites(
+    tmp_path: Path,
+) -> None:
+    """A rejected site in one shard must not stop the catalog mapping the table."""
+    good_site = ImageSetID("HRCE-1", "2", "A01", 1)
+    bad_site = ImageSetID("HRCE-1", "2", "A01", 2)
+    _stage_site(tmp_path / "source", good_site, 1)
+    _stage_site(tmp_path / "source", bad_site, 2)
+    short = tmp_path / "source" / bad_site.image_path(3)
+    Image.fromarray(np.zeros((32, 128), dtype=np.uint8)).save(short)  # wrong shape
+
+    run = tmp_path / "run"
+    partition = (
+        run / "quality_control" / "image_quality" / "experiment=HRCE-1" / "plate=2"
+    )
+    partition.mkdir(parents=True)
+    for shard_id, site in (("s-0000", good_site), ("s-0001", bad_site)):
+        frame = measure_shard_quality([site], tmp_path / "source")
+        frame.to_parquet(partition / f"{shard_id}.parquet", index=False)
+
+    result = build_run_catalog(run, tmp_path / "c.ducklake", tmp_path / "data")
+
+    table = next(t for t in result.tables if t.table == "image_quality")
+    assert table.row_count == 2

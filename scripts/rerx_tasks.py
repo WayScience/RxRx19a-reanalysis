@@ -1105,6 +1105,25 @@ def _tool_versions_and_hashes() -> dict:
     }
 
 
+def _verify_quality_registered(catalog_result: "CatalogBuildResult") -> None:
+    """Refuse success unless the catalog registered every planned quality shard.
+
+    Run completion checks the quality files first, but the catalog finds
+    files again when it is built. Check what it actually registered, so
+    ``_SUCCESS`` is never written beside a catalog that lacks a shard.
+    """
+    planned = {shard["shard_id"] for shard in _load_shards()}
+    table = next((t for t in catalog_result.tables if t.table == "image_quality"), None)
+    if table is None:
+        raise ValueError("image_quality: the catalog has no table for planned shards")
+    missing = planned - {path.stem for path in table.files}
+    if missing:
+        raise ValueError(
+            f"image_quality: the catalog is missing {len(missing)} planned shards "
+            f"{sorted(missing)[:3]}"
+        )
+
+
 def _write_run_json(catalog_result: "CatalogBuildResult") -> dict:
     """Write run.json with the catalog's final row counts (plan.md section 25).
 
@@ -1223,6 +1242,7 @@ def cmd_complete_full() -> None:
         catalog_path=RUN_DIR / "catalog" / "run.ducklake",
         data_path=RUN_DIR / "catalog" / "ducklake_data",
     )
+    _verify_quality_registered(catalog_result)
     log_stage("complete_full stage=catalog_done")
     _write_run_json(catalog_result)
     log_stage("complete_full stage=run_json_written")
@@ -1258,6 +1278,7 @@ def cmd_publish() -> None:
         catalog_path=RUN_DIR / "catalog" / "run.ducklake",
         data_path=RUN_DIR / "catalog" / "ducklake_data",
     )
+    _verify_quality_registered(catalog_result)
     _write_run_json(catalog_result)
     (RUN_DIR / "_SUCCESS").write_text(RUN_ID + "\n")
     _finalize_run_json()
