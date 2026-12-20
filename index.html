@@ -480,7 +480,15 @@ Each crop or raw MorphEm shard contains a batch of sites.</p>
 └── _SUCCESS                                 # final publishing gate passed
 </pre></div>
 </div>
-<p>Original source PNGs, segmentation masks, and CellProfiler SQLite working files are not part of this published results tree.
+<p>Original source PNGs, segmentation masks, and CellProfiler SQLite working files are not part of this published results tree.</p>
+<p>New runs also write <code class="docutils literal notranslate"><span class="pre">quality_control/image_quality/experiment=&lt;e&gt;/plate=&lt;p&gt;/&lt;shard_id&gt;.parquet</span></code>.
+It has one row per site, with image quality metrics and DoG blob features for all five channels.
+cp-anywhere measures the <code class="docutils literal notranslate"><span class="pre">ImageQuality_*</span></code>, <code class="docutils literal notranslate"><span class="pre">Intensity_*</span></code>, and <code class="docutils literal notranslate"><span class="pre">Threshold_*</span></code> columns, such as focus, saturation, and background.
+dogscope measures the <code class="docutils literal notranslate"><span class="pre">DoG_*</span></code> columns.
+They come from the source images, so they do not depend on segmentation.
+The files only record numbers: nothing is flagged or dropped from them.
+The catalog registers them as the <code class="docutils literal notranslate"><span class="pre">image_quality</span></code> table.
+The run above predates this output.
 The cell crops and measurement tables are the durable image-derived results here.</p>
 </section>
 <section id="browse-the-data-with-duckdb">
