@@ -52,15 +52,18 @@ if [[ "${SCOPE}" == "full" ]]; then
     fi
     # The updated pipeline writes about 1.8 times the bytes per cell of the
     # earlier 3 TB run, so expect roughly 5 TB. A resumed run already holds
-    # part of its output, so only a new run is checked.
-    if [[ "${RERX_RESUME:-0}" != "1" ]]; then
+    # part of its output, so only a run that does not exist yet is checked.
+    # (A new run ID with RERX_RESUME=1 is still a new run.)
+    if [[ ! -e "${RERX_PETA_ROOT}/runs/${RUN_ID}" ]]; then
         MIN_FREE_TB="${RERX_MIN_FREE_TB:-6}"
+        mkdir -p "${RERX_PETA_ROOT}"
         FREE_KIB="$(df -Pk "${RERX_PETA_ROOT}" | awk 'NR==2 {print $4}')"
         if [[ ! "${MIN_FREE_TB}" =~ ^[0-9]+$ || ! "${FREE_KIB}" =~ ^[0-9]+$ ]]; then
             printf 'Could not read free space on %s\n' "${RERX_PETA_ROOT}" >&2
             exit 2
         fi
-        if (( FREE_KIB < MIN_FREE_TB * 1024 * 1024 * 1024 )); then
+        # 10# keeps a leading zero (010) from being read as octal.
+        if (( FREE_KIB < 10#${MIN_FREE_TB} * 1024 * 1024 * 1024 )); then
             printf 'Only %s GiB free on %s; a full run needs %s TiB (RERX_MIN_FREE_TB)\n' \
                 "$(( FREE_KIB / 1024 / 1024 ))" "${RERX_PETA_ROOT}" "${MIN_FREE_TB}" >&2
             exit 2

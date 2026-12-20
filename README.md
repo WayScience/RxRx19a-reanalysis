@@ -314,8 +314,8 @@ flowchart TD
     F --> FQC1{{"QC: coSMicQC outlier flag + drop<br/>flag_outliers (before normalizing)"}}
     FQC1 --> F2["normalize + select features"]
     F2 --> FQC2{{"QC: control separation check<br/>check_control_separation<br/>(mock vs. disease, Cohen's d; reported)"}}
-    FQC2 -- both controls present --> FB["buscar reversal scoring<br/>on-score / off-score per treatment"]
-    FQC2 -- a control group missing --> FSkip["buscar skipped,<br/>reason logged"]
+    FQC2 -- check ran --> FB["buscar reversal scoring<br/>on-score / off-score per treatment"]
+    FQC2 -- check cannot run --> FSkip["buscar skipped,<br/>reason logged"]
     D -. sampled .-> QCN{{"QC: human crop spot-check<br/>qc/images/crop_spot_check.py<br/>(cytodataframe, manual review)"}}
     FB --> G
     FSkip --> G["7 Fuse<br/>join CellProfiler + MorphEm<br/>per cell on Metadata_cell_id"]
@@ -449,8 +449,9 @@ a failure for that plate.
 The result is recorded in `run_summary.json` and does not stop buscar.
 A plate whose controls separate weakly still gets scores, and you can
 read the weak separation beside them. Buscar is skipped, with the reason
-logged, only when the check cannot run because the mock or disease
-control group is missing. If buscar itself raises an error on a plate,
+logged, only when the check cannot run. That happens when the mock or
+disease control group is missing, or when no feature has at least two
+values in each group to compare. If buscar itself raises an error on a plate,
 for example a division by zero when no feature separates the controls,
 `finalize_plate` records that reason and skips buscar for that plate
 instead of crashing the run.
@@ -464,7 +465,7 @@ Here is the whole comparison: RxRx19a provides healthy, infected, and
 infected-plus-treatment wells. buscar learns what infection changes from
 the first two groups, then scores each drug and dose against them. It
 runs separately for each plate and feature set (CellProfiler or MorphEm)
-once both control groups are present.
+once the control check can run (both control groups with usable values).
 
 ```mermaid
 flowchart TD
@@ -511,8 +512,8 @@ known-active versus known-inactive drugs. Across plates, we can check
 whether these patterns repeat. By scoring CellProfiler and MorphEm
 separately, we can ask whether the two feature sets favor the same
 treatments. Their feature values and signatures differ, so compare
-score patterns rather than raw features. A plate with no healthy or
-no infected controls is skipped. A plate whose controls separate weakly
+score patterns rather than raw features. A plate whose control check cannot
+run (no healthy or no infected controls, or no feature with enough values to compare) is skipped. A plate whose controls separate weakly
 still gets scores, and `run_summary.json` records the weak separation.
 
 The finalize stage records RxRx19a well labels in
@@ -529,7 +530,7 @@ itself is excluded from this score table).
 
 The file walkthrough under "Latest verified production results" describes the current full run.
 Pilot runs can also contain Recursion site embeddings under `baseline/`, comparison results under `comparisons/`, and a crop-review notebook under `qc/images/`.
-Plates with both control groups can contain buscar signatures and scores under `buscar/<profiler>/experiment=<e>/plate=<p>/`.
+Plates whose control check ran can contain buscar signatures and scores under `buscar/<profiler>/experiment=<e>/plate=<p>/`.
 These optional outputs are not present in the current full run.
 
 Parquet remains the canonical data; the catalog only refers to those files.
