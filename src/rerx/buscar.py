@@ -10,10 +10,12 @@ on-score is exactly 1.0 by construction). Writes
 """
 
 import json
+from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Literal
 
+import numpy as np
 import pandas as pd
 import polars as pl
 from buscar.metrics import calculate_buscar_scores
@@ -110,6 +112,39 @@ def morphological_features(profiles: pl.DataFrame) -> list[str]:
     )
 
 
+def nonfinite_feature_columns(profiles: pd.DataFrame) -> list[str]:
+    """
+    Feature columns holding a NaN or infinite value in any cell.
+
+    CellProfiler leaves some measurements empty for some cells (for example
+    Costes colocalization when its threshold cannot be found). buscar's
+    distance code treats a NaN as a distance of zero and then fails with
+    "Reference distance is zero", so these columns must not reach it.
+
+    Parameters
+    ----------
+    profiles : pd.DataFrame
+        Profile table (any profiler).
+
+    Returns
+    -------
+    list[str]
+        Sorted names of morphology feature columns that are not finite for
+        every cell. Non-numeric columns are ignored.
+    """
+    bad = []
+    for column in profiles.columns:
+        if not column.startswith(MORPHOLOGICAL_FEATURE_PREFIXES):
+            continue
+        values = profiles[column]
+        if not pd.api.types.is_numeric_dtype(values):
+            continue
+        # One column at a time: a full plate can have millions of cells.
+        if not np.isfinite(values.to_numpy(dtype="float64", na_value=np.nan)).all():
+            bad.append(column)
+    return sorted(bad)
+
+
 def build_buscar_signatures(
     profiles: pl.DataFrame,
     config: BuscarConfig | None = None,
@@ -191,6 +226,7 @@ def write_buscar_outputs(
     scores: pl.DataFrame,
     dest_dir: Path,
     profiler: str = "morphem",
+    dropped_features: Sequence[str] = (),
 ) -> tuple[Path, Path]:
     """
     Write ``signatures.parquet`` and ``scores.parquet`` for one profiler.
@@ -205,6 +241,9 @@ def write_buscar_outputs(
         ``buscar/<profiler>`` directory inside the run.
     profiler : str
         Profiler name used in the summary JSON.
+    dropped_features : Sequence[str]
+        Features left out of scoring because some cell had no finite value
+        (see :func:`nonfinite_feature_columns`); recorded in the summary.
 
     Returns
     -------
@@ -235,6 +274,7 @@ def write_buscar_outputs(
                 "off_signature_count": len(off),
                 "ambiguous_count": len(ambiguous),
                 "score_row_count": scores.height,
+                "nonfinite_features_dropped": sorted(dropped_features),
             },
             indent=2,
             sort_keys=True,
@@ -267,6 +307,8 @@ class PlateBuscarResult:
         Where ``signatures.parquet`` was written.
     scores_path : Path
         Where ``scores.parquet`` was written.
+    dropped_features : tuple[str, ...]
+        Features left out because some cell had a NaN or infinite value.
     """
 
     experiment: str
@@ -275,6 +317,7 @@ class PlateBuscarResult:
     scores: pd.DataFrame
     signatures_path: Path
     scores_path: Path
+    dropped_features: tuple[str, ...] = ()
 
 
 def run_buscar_for_plate(  # noqa: PLR0913, PLR0917
@@ -314,18 +357,25 @@ def run_buscar_for_plate(  # noqa: PLR0913, PLR0917
         Scoring configuration. Defaults to ``BuscarConfig()`` (mock vs.
         active_untreated via ``Metadata_perturbation``).
 
+    Features that are NaN or infinite for any cell are left out of
+    signatures and scores, and listed in ``dropped_features`` and the
+    summary JSON.
+
     Returns
     -------
     PlateBuscarResult
         Signatures, scores, and the paths written.
     """
     cfg = config or BuscarConfig()
+    dropped = nonfinite_feature_columns(plate_profiles)
+    if dropped:
+        plate_profiles = plate_profiles.drop(columns=dropped)
     pl_profiles = pl.from_pandas(plate_profiles)
     signatures = build_buscar_signatures(pl_profiles, cfg)
     on, off, _ambiguous = signatures
     scores = calculate_scores_summary(pl_profiles, on, off, cfg)
     sig_path, scores_path = write_buscar_outputs(
-        signatures, scores, dest_dir, profiler=profiler
+        signatures, scores, dest_dir, profiler=profiler, dropped_features=dropped
     )
     return PlateBuscarResult(
         experiment=experiment,
@@ -334,4 +384,5 @@ def run_buscar_for_plate(  # noqa: PLR0913, PLR0917
         scores=scores.to_pandas(),
         signatures_path=sig_path,
         scores_path=scores_path,
+        dropped_features=tuple(dropped),
     )

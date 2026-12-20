@@ -421,6 +421,8 @@ The safeguards from this production run are already in the code:
 catalog schemas are read one file at a time, DuckDB uses a 4 GB buffer limit and two threads, and progress logs include process memory.
 The buffer limit is not a cap on total process memory.
 `COMPLETE_FULL` starts with 256 GB on `amem`, allows 12 hours, and increases memory on its two retries.
+`CELLPROFILER` runs up to 32 shards at once (the earlier run used 16).
+The updated pipeline takes about 1.8 times as long per shard, so the stage is expected to take about 6.5 days of compute.
 `FINALIZE_PLATE` sizes memory from the earlier run, which peaked at about 167 KB per cell (at most 178).
 The updated pipeline has 1.6 times as many columns, so VERO plates (up to 2.6M cells) are expected to need about 690 to 740 GB.
 VERO plates start at 800 GB and 20 hours, then retry at 960 GB and 1.5 TB; other plates start at 512 GB.
@@ -458,6 +460,14 @@ instead of crashing the run.
 
 The earlier verified full run predates this change. It skipped buscar on
 every plate because the check then blocked it.
+
+Buscar also leaves out any feature that is NaN or infinite for some cell,
+and lists those features under `nonfinite_features_dropped` in the plate's
+`<profiler>_summary.json`. The updated pipeline adds Costes colocalization
+measurements that CellProfiler leaves empty for some cells (19 columns, 45%
+of cells in the pilot plate). A NaN makes buscar's distance zero, and buscar
+then fails with "Reference distance is zero". In the Alpine pilot this
+skipped CellProfiler buscar on the plate while MorphEm scored.
 
 ## buscar reversal scoring
 
