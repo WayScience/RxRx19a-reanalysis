@@ -58,6 +58,8 @@ MORPHEM_SIF = Path(os.environ.get("RERX_MORPHEM_SIF", str(SIF.parent / "morphem.
 RUN_ID = os.environ["RERX_RUN_ID"]
 REPO = Path(os.environ["RERX_REPO"])
 SHARD_SIZE = int(os.environ.get("RERX_SHARD_SIZE", "24"))
+# Per-site image quality metrics, one file per shard in its plate partition.
+QUALITY_DIR = Path("quality_control") / "image_quality"
 
 sys.path.insert(0, str(REPO / "src"))
 
@@ -362,6 +364,30 @@ def cmd_crops(shard_id: str) -> None:
     dest = RUN_DIR / "crops" / "cells" / f"{shard_id}.parquet"
     write_crops_parquet(crops, dest)
     _log(f"{shard_id}: {len(crops)} crops -> {dest}")
+
+
+def cmd_quality(shard_id: str) -> None:
+    """Capture image quality metrics and DoG features for one shard.
+
+    Reads the staged source PNGs directly (no CellProfiler output needed)
+    and writes one Parquet file in the shard's plate partition. It only
+    captures numbers: nothing is flagged or dropped.
+    """
+    from rerx.image_quality import measure_shard_quality
+    from rerx.metadata import ImageSetID
+
+    image_sets = [
+        ImageSetID(
+            experiment=str(r["experiment"]),
+            plate=str(r["plate"]),
+            well=str(r["well"]),
+            site=int(r["site"]),
+        )
+        for r in _load_shard_rows(shard_id)
+    ]
+    frame = measure_shard_quality(image_sets, SOURCE)
+    _write_partitioned_shard(frame, RUN_DIR / QUALITY_DIR, shard_id)
+    _log(f"{shard_id}: image quality for {len(frame)} sites -> {RUN_DIR / QUALITY_DIR}")
 
 
 def cmd_morphem(shard_id: str) -> None:
@@ -756,20 +782,28 @@ def _write_partitioned_shard(
         tmp_path.replace(final_path)
 
 
-def _verify_planned_shards(
+def _verify_planned_shards(  # noqa: PLR0913 - one list per artifact kind
     expected: set[str],
     cytotable_paths: list[Path],
     crop_paths: list[Path],
     morphem_paths: list[Path],
     sqlite_paths: list[Path],
+    *,
+    quality: list[Path] | None = None,
 ) -> None:
-    """Refuse completion if any planned shard lacks a nonempty artifact."""
+    """Refuse completion if any planned shard lacks a nonempty artifact.
+
+    ``quality`` is only passed once every shard should have finished the
+    image quality step (run completion), not when one plate is finalized.
+    """
     groups = {
         "cytotable": {path.stem: path for path in cytotable_paths},
         "crops": {path.stem: path for path in crop_paths},
         "morphem": {path.stem: path for path in morphem_paths},
         "sqlite": {path.parent.parent.name: path for path in sqlite_paths},
     }
+    if quality is not None:
+        groups["image_quality"] = {path.stem: path for path in quality}
     if not expected:
         raise ValueError("no planned shards")
     for name, paths in groups.items():
@@ -1071,6 +1105,25 @@ def _tool_versions_and_hashes() -> dict:
     }
 
 
+def _verify_quality_registered(catalog_result: "CatalogBuildResult") -> None:
+    """Refuse success unless the catalog registered every planned quality shard.
+
+    Run completion checks the quality files first, but the catalog finds
+    files again when it is built. Check what it actually registered, so
+    ``_SUCCESS`` is never written beside a catalog that lacks a shard.
+    """
+    planned = {shard["shard_id"] for shard in _load_shards()}
+    table = next((t for t in catalog_result.tables if t.table == "image_quality"), None)
+    if table is None:
+        raise ValueError("image_quality: the catalog has no table for planned shards")
+    missing = planned - {path.stem for path in table.files}
+    if missing:
+        raise ValueError(
+            f"image_quality: the catalog is missing {len(missing)} planned shards "
+            f"{sorted(missing)[:3]}"
+        )
+
+
 def _write_run_json(catalog_result: "CatalogBuildResult") -> dict:
     """Write run.json with the catalog's final row counts (plan.md section 25).
 
@@ -1151,6 +1204,7 @@ def cmd_complete_full() -> None:
         sorted((RUN_DIR / "crops" / "cells").glob("*.parquet")),
         sorted((RUN_DIR / "profiles" / "morphem" / "raw").glob("*.parquet")),
         sorted(SCRATCH.glob(f"{RUN_ID}/*/output/*.sqlite")),
+        quality=sorted((RUN_DIR / QUALITY_DIR).glob("**/*.parquet")),
     )
     log_stage("complete_full stage=validate_shards_done", shards=len(expected_shards))
     summaries = []
@@ -1188,6 +1242,7 @@ def cmd_complete_full() -> None:
         catalog_path=RUN_DIR / "catalog" / "run.ducklake",
         data_path=RUN_DIR / "catalog" / "ducklake_data",
     )
+    _verify_quality_registered(catalog_result)
     log_stage("complete_full stage=catalog_done")
     _write_run_json(catalog_result)
     log_stage("complete_full stage=run_json_written")
@@ -1223,6 +1278,7 @@ def cmd_publish() -> None:
         catalog_path=RUN_DIR / "catalog" / "run.ducklake",
         data_path=RUN_DIR / "catalog" / "ducklake_data",
     )
+    _verify_quality_registered(catalog_result)
     _write_run_json(catalog_result)
     (RUN_DIR / "_SUCCESS").write_text(RUN_ID + "\n")
     _finalize_run_json()
@@ -1262,6 +1318,7 @@ def cmd_finalize() -> None:
         sorted((RUN_DIR / "crops" / "cells").glob("*.parquet")),
         morphem_parquets,
         sqlite_paths,
+        quality=sorted((RUN_DIR / QUALITY_DIR).glob("**/*.parquet")),
     )
 
     plate_summaries: list[PlateSummary] = []
@@ -1370,7 +1427,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(prog="rerx-tasks")
     sub = parser.add_subparsers(dest="command", required=True)
     sub.add_parser("prepare")
-    for name in ("cellprofiler", "cytotable", "crops", "morphem"):
+    for name in ("cellprofiler", "cytotable", "crops", "quality", "morphem"):
         p = sub.add_parser(name)
         p.add_argument("shard_id")
     download = sub.add_parser("download")
@@ -1386,7 +1443,7 @@ def main() -> None:
 
     # Dispatch table keeps main() under the complexity budget as
     # subcommands grow (C901 at 11 branches otherwise).
-    shard_commands = ("cellprofiler", "cytotable", "crops", "morphem")
+    shard_commands = ("cellprofiler", "cytotable", "crops", "quality", "morphem")
     no_arg_commands = {
         "prepare": cmd_prepare,
         "finalize": cmd_finalize,
@@ -1404,6 +1461,7 @@ def main() -> None:
             "cellprofiler": cmd_cellprofiler,
             "cytotable": cmd_cytotable,
             "crops": cmd_crops,
+            "quality": cmd_quality,
             "morphem": cmd_morphem,
         }[args.command](args.shard_id)
     else:

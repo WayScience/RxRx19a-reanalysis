@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import importlib.util
+import itertools
 import json
 from pathlib import Path
 from types import SimpleNamespace
@@ -164,6 +165,42 @@ def test_partitioned_morphem_shards_are_written_once(
     assert len(list(root.glob("*/*/*.parquet"))) == 2
 
 
+def _quality_catalog_table(tasks, skip: int = 0):
+    """A catalog entry for the quality shards planned in ``shards.json``."""
+    from rerx.catalog import CatalogTableResult
+
+    planned = json.loads((tasks.RUN_DIR / "shards.json").read_text())
+    return CatalogTableResult(
+        table="image_quality",
+        files=[Path(f"{shard['shard_id']}.parquet") for shard in planned][skip:],
+        row_count=len(planned) - skip,
+    )
+
+
+def _stage_quality_shard(
+    tasks, shard_id: str, experiment: str = "HRCE-1", plate: str = "1"
+) -> Path:
+    """Write one shard's image quality file in its plate partition."""
+    path = (
+        tasks.RUN_DIR
+        / "quality_control"
+        / "image_quality"
+        / f"experiment={experiment}"
+        / f"plate={plate}"
+        / f"{shard_id}.parquet"
+    )
+    path.parent.mkdir(parents=True, exist_ok=True)
+    pd.DataFrame(
+        {
+            "Metadata_site_id": [f"{experiment}_{plate}_A01_1"],
+            "Image_Metadata_Experiment": [experiment],
+            "Image_Metadata_Plate": [plate],
+            "ImageQuality_FocusScore_DNA": [1.0],
+        }
+    ).to_parquet(path, index=False)
+    return path
+
+
 def _stage_one_plate_fixture(
     tasks, plate_id: str = "HRCE-1-Plate1"
 ) -> tuple[str, Path, Path]:
@@ -212,6 +249,7 @@ def _stage_one_plate_fixture(
     for path in (crops, sqlite):
         path.parent.mkdir(parents=True)
         path.write_bytes(b"valid fixture placeholder")
+    _stage_quality_shard(tasks, shard_id)
     selected = (
         tasks.RUN_DIR
         / "profiles"
@@ -356,6 +394,7 @@ def test_plate_finalize_and_complete_write_success_only_at_end(
                 CatalogTableResult(
                     table="fused_feature_selected", files=[catalog_path], row_count=2
                 ),
+                _quality_catalog_table(tasks),
             ],
             skipped_tables=[],
         )
@@ -389,6 +428,7 @@ def test_plate_finalize_and_complete_write_success_only_at_end(
     assert run_json["catalog_row_counts"] == {
         "crops": 1,
         "fused_feature_selected": 2,
+        "image_quality": 1,
     }
     assert run_json["crop_count"] == 1
     assert run_json["cell_count"] == 2  # fused cell rows, not the crops table
@@ -448,7 +488,8 @@ def test_complete_full_crash_between_run_json_and_marker_keeps_run_incomplete(
             catalog_path=catalog_path,
             data_path=data_path,
             tables=[
-                CatalogTableResult(table="crops", files=[catalog_path], row_count=1)
+                CatalogTableResult(table="crops", files=[catalog_path], row_count=1),
+                _quality_catalog_table(tasks),
             ],
             skipped_tables=[],
         )
@@ -526,7 +567,8 @@ def test_complete_full_retry_after_marker_clears_stale_success(
             catalog_path=catalog_path,
             data_path=data_path,
             tables=[
-                CatalogTableResult(table="crops", files=[catalog_path], row_count=1)
+                CatalogTableResult(table="crops", files=[catalog_path], row_count=1),
+                _quality_catalog_table(tasks),
             ],
             skipped_tables=[],
         )
@@ -599,6 +641,13 @@ def test_complete_full_rejects_missing_artifacts_and_unplanned_shards(
         catalog_path.write_text("test catalog")
 
     monkeypatch.setattr(catalog, "build_run_catalog", fake_catalog)
+    # A missing image quality shard must block completion.
+    quality = _stage_quality_shard(tasks, shard_id)
+    quality.unlink()
+    with pytest.raises(ValueError, match="image_quality"):
+        tasks.cmd_complete_full()
+    assert not (tasks.RUN_DIR / "_SUCCESS").exists()
+    _stage_quality_shard(tasks, shard_id)
     # A missing morphem shard must block completion.
     me.unlink()
     with pytest.raises(ValueError, match="morphem"):
@@ -619,7 +668,7 @@ def test_complete_full_rejects_missing_artifacts_and_unplanned_shards(
     assert not (tasks.RUN_DIR / "_SUCCESS").exists()
 
 
-def test_full_plate_finalization_runs_real_analysis_on_small_fixture(
+def test_full_plate_finalization_runs_real_analysis_on_small_fixture(  # noqa: PLR0915
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
     """Exercise real per-plate normalization, buscar, fusion, and catalog."""
@@ -682,6 +731,7 @@ def test_full_plate_finalization_runs_real_analysis_on_small_fixture(
         crop_frame[f"crop_w{channel}_jpeg"] = jpeg
     crop_frame.to_parquet(crop_path, index=False)
     sqlite_path.write_bytes(b"synthetic fixture; validation tested separately")
+    _stage_quality_shard(tasks, shard_id, plate="25")
     monkeypatch.setattr(
         tasks, "_validate_run_streaming", lambda *_args, **_kwargs: {"passed": True}
     )
@@ -762,6 +812,7 @@ def test_publish_writes_run_json_with_counts_before_success(
     tasks = _load_tasks(monkeypatch, tmp_path)
     tasks.RUN_DIR.mkdir(parents=True)
     (tasks.RUN_DIR / "run_summary.json").write_text("{}")
+    (tasks.RUN_DIR / "shards.json").write_text(json.dumps([{"shard_id": "p-0000"}]))
     baseline = (
         tasks.RUN_DIR
         / "baseline"
@@ -784,7 +835,8 @@ def test_publish_writes_run_json_with_counts_before_success(
             tables=[
                 CatalogTableResult(
                     table="recursion_site_embeddings", files=[catalog_path], row_count=3
-                )
+                ),
+                _quality_catalog_table(tasks),
             ],
             skipped_tables=[],
         )
@@ -793,7 +845,10 @@ def test_publish_writes_run_json_with_counts_before_success(
     tasks.cmd_publish()
     run_json = json.loads((tasks.RUN_DIR / "run.json").read_text())
     assert run_json["status"] == "success"
-    assert run_json["catalog_row_counts"] == {"recursion_site_embeddings": 3}
+    assert run_json["catalog_row_counts"] == {
+        "recursion_site_embeddings": 3,
+        "image_quality": 1,
+    }
     assert (tasks.RUN_DIR / "_SUCCESS").is_file()
 
 
@@ -817,3 +872,200 @@ def test_planned_shards_require_all_four_artifacts(
     cp[0].write_bytes(b"")
     with pytest.raises(ValueError, match=r"cytotable.*empty"):
         tasks._verify_planned_shards(expected, cp, crops, morphem, sqlite)
+
+
+def test_planned_shards_require_image_quality_when_asked(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    tasks = _load_tasks(monkeypatch, tmp_path)
+    expected = {"shard-0000", "shard-0001"}
+    groups = {
+        name: [tmp_path / name / f"{sid}.parquet" for sid in expected]
+        for name in ("cytotable", "crops", "morphem", "quality")
+    }
+    sqlite = [tmp_path / sid / "output" / "DefaultDB.sqlite" for sid in expected]
+    for path in [*itertools.chain.from_iterable(groups.values()), *sqlite]:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(b"data")
+    args = (expected, groups["cytotable"], groups["crops"], groups["morphem"], sqlite)
+    tasks._verify_planned_shards(*args, quality=groups["quality"])
+    with pytest.raises(ValueError, match=r"image_quality.*missing"):
+        tasks._verify_planned_shards(*args, quality=groups["quality"][1:])
+    # Plate finalize does not pass quality, so it never waits on that step.
+    tasks._verify_planned_shards(*args)
+
+
+def test_quality_task_writes_one_partitioned_file_per_shard(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    import numpy as np
+    from PIL import Image
+
+    from rerx.image_quality import CHANNEL_NAMES
+    from rerx.metadata import ImageSetID
+
+    tasks = _load_tasks(monkeypatch, tmp_path)
+    shard_id = "HRCE-1-Plate2-0000"
+    rows = [
+        {"experiment": "HRCE-1", "plate": "2", "well": "A01", "site": site}
+        for site in (1, 2)
+    ]
+    plans = tasks.RUN_DIR / "shard-plans"
+    plans.mkdir(parents=True)
+    (plans / f"{shard_id}.json").write_text(json.dumps(rows))
+    rng = np.random.default_rng(1)
+    for row in rows:
+        ids = ImageSetID(
+            str(row["experiment"]),
+            str(row["plate"]),
+            str(row["well"]),
+            int(row["site"]),
+        )
+        for channel in CHANNEL_NAMES:
+            path = tasks.SOURCE / ids.image_path(channel)
+            path.parent.mkdir(parents=True, exist_ok=True)
+            Image.fromarray(rng.integers(0, 255, (64, 64), dtype=np.uint8)).save(path)
+
+    tasks.cmd_quality(shard_id)
+
+    dest = (
+        tasks.RUN_DIR
+        / "quality_control"
+        / "image_quality"
+        / "experiment=HRCE-1"
+        / "plate=2"
+        / f"{shard_id}.parquet"
+    )
+    frame = pd.read_parquet(dest)
+    assert frame["Metadata_site_id"].tolist() == ["HRCE-1_2_A01_1", "HRCE-1_2_A01_2"]
+    assert "ImageQuality_FocusScore_Golgi" in frame.columns
+    assert "DoG_BrightBlobCount_Actin" in frame.columns
+    tasks.cmd_quality(shard_id)  # a retry replaces the file
+    assert len(pd.read_parquet(dest)) == 2
+    assert not list(dest.parent.glob("*.tmp"))
+
+
+def _ready_to_publish(tasks, shard_ids: list[str]) -> None:
+    """Write the inputs ``cmd_publish`` checks before it builds the catalog."""
+    tasks.RUN_DIR.mkdir(parents=True)
+    (tasks.RUN_DIR / "run_summary.json").write_text("{}")
+    (tasks.RUN_DIR / "shards.json").write_text(
+        json.dumps([{"shard_id": sid} for sid in shard_ids])
+    )
+    baseline = (
+        tasks.RUN_DIR
+        / "baseline"
+        / "recursion_site_embeddings"
+        / "recursion_site_embeddings.parquet"
+    )
+    baseline.parent.mkdir(parents=True)
+    baseline.write_bytes(b"embeddings")
+    for profiler in ("cellprofiler", "morphem"):
+        scores = tasks.RUN_DIR / "projection" / profiler / "p" / "scores.parquet"
+        scores.parent.mkdir(parents=True)
+        scores.write_bytes(b"scores")
+
+
+def test_publish_refuses_a_catalog_missing_planned_quality_shards(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    from rerx import catalog
+    from rerx.catalog import CatalogBuildResult
+
+    tasks = _load_tasks(monkeypatch, tmp_path)
+    _ready_to_publish(tasks, ["p-0000", "p-0001"])
+
+    def partial_catalog(*, run_root, catalog_path, data_path):
+        catalog_path.parent.mkdir(parents=True, exist_ok=True)
+        catalog_path.write_text("test catalog")
+        return CatalogBuildResult(
+            catalog_path=catalog_path,
+            data_path=data_path,
+            tables=[_quality_catalog_table(tasks, skip=1)],  # p-0000 was lost
+            skipped_tables=[],
+        )
+
+    monkeypatch.setattr(catalog, "build_run_catalog", partial_catalog)
+    with pytest.raises(ValueError, match=r"image_quality.*p-0000"):
+        tasks.cmd_publish()
+    assert not (tasks.RUN_DIR / "_SUCCESS").exists()
+    assert not (tasks.RUN_DIR / "run.json").exists()
+
+
+def test_publish_refuses_a_catalog_without_the_quality_table(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    from rerx import catalog
+    from rerx.catalog import CatalogBuildResult
+
+    tasks = _load_tasks(monkeypatch, tmp_path)
+    _ready_to_publish(tasks, ["p-0000"])
+
+    def empty_catalog(*, run_root, catalog_path, data_path):
+        catalog_path.parent.mkdir(parents=True, exist_ok=True)
+        catalog_path.write_text("test catalog")
+        return CatalogBuildResult(
+            catalog_path=catalog_path,
+            data_path=data_path,
+            tables=[],
+            skipped_tables=["image_quality"],
+        )
+
+    monkeypatch.setattr(catalog, "build_run_catalog", empty_catalog)
+    with pytest.raises(ValueError, match=r"image_quality.*no table"):
+        tasks.cmd_publish()
+    assert not (tasks.RUN_DIR / "_SUCCESS").exists()
+
+
+def test_complete_full_refuses_a_catalog_missing_planned_quality_shards(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    from rerx import catalog
+    from rerx.catalog import CatalogBuildResult
+    from rerx.run_summary import PlateSummary
+
+    tasks = _load_tasks(monkeypatch, tmp_path)
+    plate_id = "HRCE-1-Plate1"
+    shard_id, _me, _selected = _stage_one_plate_fixture(tasks, plate_id)
+    monkeypatch.setattr(
+        tasks, "_validate_run_streaming", lambda *_args, **_kwargs: {"passed": True}
+    )
+
+    def fake_finalize(profiles, profiler, buscar, selection):
+        next(profiles)
+        _fake_finalize_profile(tasks, profiler, selection)
+        return [
+            PlateSummary(
+                experiment="HRCE-1",
+                plate="1",
+                profiler=profiler,
+                n_cells_input=1,
+                n_cells_flagged_outlier=0,
+                n_cells_normalized=1,
+                n_feature_selected_cols=1,
+                control_separation_passed=True,
+                control_separation_skipped=False,
+                control_separation_median_effect_size=1.0,
+                buscar_status="scored",
+                buscar_skipped_reason=None,
+            )
+        ]
+
+    monkeypatch.setattr(tasks, "_finalize_profiles", fake_finalize)
+    tasks.cmd_finalize_plate(plate_id)
+
+    def partial_catalog(*, run_root, catalog_path, data_path):
+        catalog_path.parent.mkdir(parents=True, exist_ok=True)
+        catalog_path.write_text("test catalog")
+        return CatalogBuildResult(
+            catalog_path=catalog_path,
+            data_path=data_path,
+            tables=[_quality_catalog_table(tasks, skip=1)],
+            skipped_tables=[],
+        )
+
+    monkeypatch.setattr(catalog, "build_run_catalog", partial_catalog)
+    with pytest.raises(ValueError, match=rf"image_quality.*{shard_id}"):
+        tasks.cmd_complete_full()
+    assert not (tasks.RUN_DIR / "_SUCCESS").exists()
+    assert not (tasks.RUN_DIR / "run.json").exists()
