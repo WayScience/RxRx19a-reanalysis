@@ -281,8 +281,8 @@ The pipeline has eight stages, in order:
    Apptainer container, on CPU.
 1. **Finalize (per plate, per profiler)** — annotate, normalize, and
    select features with Pycytominer for both CellProfiler and MorphEm
-   profiles, run a biological QC gate, and run buscar reversal
-   scoring. See "Why the pipeline batches by plate" below.
+   profiles, check whether the controls separate, and run buscar
+   reversal scoring. See "Why the pipeline batches by plate" below.
 1. **Fuse** — join the two feature sets per cell on `Metadata_cell_id`
    into one combined profile (`rerx.fuse`), written under
    `profiles/fused/` with a `fusion.json` sidecar.
@@ -313,9 +313,9 @@ flowchart TD
     E --> F["6 Finalize (per plate, per profiler)<br/>annotate + add perturbation"]
     F --> FQC1{{"QC: coSMicQC outlier flag + drop<br/>flag_outliers (before normalizing)"}}
     FQC1 --> F2["normalize + select features"]
-    F2 --> FQC2{{"QC: control separation gate<br/>check_control_separation<br/>(mock vs. disease, Cohen's d)"}}
-    FQC2 -- pass --> FB["buscar reversal scoring<br/>on-score / off-score per treatment"]
-    FQC2 -- fail --> FSkip["buscar skipped,<br/>reason logged"]
+    F2 --> FQC2{{"QC: control separation check<br/>check_control_separation<br/>(mock vs. disease, Cohen's d; reported)"}}
+    FQC2 -- both controls present --> FB["buscar reversal scoring<br/>on-score / off-score per treatment"]
+    FQC2 -- a control group missing --> FSkip["buscar skipped,<br/>reason logged"]
     D -. sampled .-> QCN{{"QC: human crop spot-check<br/>qc/images/crop_spot_check.py<br/>(cytodataframe, manual review)"}}
     FB --> G
     FSkip --> G["7 Fuse<br/>join CellProfiler + MorphEm<br/>per cell on Metadata_cell_id"]
@@ -350,7 +350,7 @@ This has three effects on the code:
   `(experiment, plate)`. Every downstream step consumes one plate's
   group at a time.
 - `rerx.finalize.finalize_plate` runs annotate, normalize,
-  feature-select, the control-separation QC gate, and buscar for one
+  feature-select, the control-separation check, and buscar for one
   plate. It never holds more than one plate's cells in memory.
 - A full run processes plates in separate Slurm tasks. The final task
   checks every plate before it publishes the catalog and `_SUCCESS`.
@@ -363,6 +363,10 @@ across 57 plates. With 24 sites per shard, it plans 12,768 shards.
 The full workflow has completed on Alpine; see the verified results above.
 Before a new launch, check that compute nodes can reach the chosen Active
 PetaLibrary path and that the allocation has enough space.
+The updated pipeline writes about 1.8 times the bytes per cell of the earlier run,
+so expect roughly 5 TB (4.7 to 6.7 TB), not the earlier 3 TB.
+A new full run refuses to start when the durable root has less than 6 TiB free;
+set `RERX_MIN_FREE_TB` to change that.
 Use a clean checkout at the commit named in the new run ID.
 Run the launcher on a suitable workflow-head node inside `tmux`:
 
@@ -417,6 +421,11 @@ The safeguards from this production run are already in the code:
 catalog schemas are read one file at a time, DuckDB uses a 4 GB buffer limit and two threads, and progress logs include process memory.
 The buffer limit is not a cap on total process memory.
 `COMPLETE_FULL` starts with 256 GB on `amem`, allows 12 hours, and increases memory on its two retries.
+`FINALIZE_PLATE` sizes memory from the earlier run, which peaked at about 167 KB per cell (at most 178).
+The updated pipeline has 1.6 times as many columns, so VERO plates (up to 2.6M cells) are expected to need about 690 to 740 GB.
+VERO plates start at 800 GB and 20 hours, then retry at 960 GB and 1.5 TB; other plates start at 512 GB.
+The 1.5 TB step only fits the one 2.3 TB `amem` node.
+These sizes are an estimate and no VERO plate has run with the updated pipeline.
 The catalog must finish before `_SUCCESS` is written; a failure propagates rather than marking a partial run successful.
 The local tests and workflow preview do not prove that a full Alpine run will finish within the current time and storage limits.
 
@@ -425,7 +434,7 @@ If a future project has a different batching unit (for example, per
 `plate_partitions`'s group key. The rest of `finalize_plate` does not
 change.
 
-## The biological QC gate
+## The biological control check
 
 A technically clean run (every SQLite integrity check passes, every
 crop decodes) can still carry bad biology — a failed stain, or a dead
@@ -434,15 +443,20 @@ catches this case.
 
 The check compares the mock and disease control populations on every
 morphology feature, using Cohen's d effect size. If the median absolute
-effect size falls below a threshold (0.5 by default), the check fails
-for that plate.
+effect size falls below a threshold (0.5 by default), the check reports
+a failure for that plate.
 
-This check runs before buscar, not after, for a concrete reason: buscar
-itself raises an error when there is no separating feature between mock
-and disease (division by zero inside its Earth Mover's Distance
-calculation). `finalize_plate` checks first, then skips buscar with a
-clear reason logged, instead of letting the whole run crash on one bad
-plate.
+The result is recorded in `run_summary.json` and does not stop buscar.
+A plate whose controls separate weakly still gets scores, and you can
+read the weak separation beside them. Buscar is skipped, with the reason
+logged, only when the check cannot run because the mock or disease
+control group is missing. If buscar itself raises an error on a plate,
+for example a division by zero when no feature separates the controls,
+`finalize_plate` records that reason and skips buscar for that plate
+instead of crashing the run.
+
+The earlier verified full run predates this change. It skipped buscar on
+every plate because the check then blocked it.
 
 ## buscar reversal scoring
 
@@ -450,7 +464,7 @@ Here is the whole comparison: RxRx19a provides healthy, infected, and
 infected-plus-treatment wells. buscar learns what infection changes from
 the first two groups, then scores each drug and dose against them. It
 runs separately for each plate and feature set (CellProfiler or MorphEm)
-after the control-separation QC check passes.
+once both control groups are present.
 
 ```mermaid
 flowchart TD
@@ -497,8 +511,9 @@ known-active versus known-inactive drugs. Across plates, we can check
 whether these patterns repeat. By scoring CellProfiler and MorphEm
 separately, we can ask whether the two feature sets favor the same
 treatments. Their feature values and signatures differ, so compare
-score patterns rather than raw features. A plate whose healthy and
-infected controls do not separate is skipped, not given buscar scores.
+score patterns rather than raw features. A plate with no healthy or
+no infected controls is skipped. A plate whose controls separate weakly
+still gets scores, and `run_summary.json` records the weak separation.
 
 The finalize stage records RxRx19a well labels in
 `Metadata_rxrx_control_type`, and groups replicates for scoring with
@@ -514,7 +529,7 @@ itself is excluded from this score table).
 
 The file walkthrough under "Latest verified production results" describes the current full run.
 Pilot runs can also contain Recursion site embeddings under `baseline/`, comparison results under `comparisons/`, and a crop-review notebook under `qc/images/`.
-Runs that pass the biological control-separation check can contain buscar signatures and scores under `buscar/<profiler>/experiment=<e>/plate=<p>/`.
+Plates with both control groups can contain buscar signatures and scores under `buscar/<profiler>/experiment=<e>/plate=<p>/`.
 These optional outputs are not present in the current full run.
 
 Parquet remains the canonical data; the catalog only refers to those files.
@@ -554,7 +569,7 @@ you port this pipeline to a different imaging dataset:
   above.
 
 Everything else — sharding, container invocation, CytoTable conversion,
-crops, MorphEm embedding, the QC gate, buscar, fusion, the catalog, and
+crops, MorphEm embedding, the control check, buscar, fusion, the catalog, and
 the Nextflow/Slurm orchestration — works unchanged.
 
 ## Experiment specs
