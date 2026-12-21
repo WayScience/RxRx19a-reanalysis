@@ -2,6 +2,7 @@
 Tests for the buscar module.
 """
 
+import json
 from pathlib import Path
 
 import numpy as np
@@ -17,6 +18,7 @@ from rerx.buscar import (
     build_buscar_signatures,
     calculate_scores_summary,
     morphological_features,
+    nonfinite_feature_columns,
     run_buscar_for_plate,
     write_buscar_outputs,
 )
@@ -147,3 +149,65 @@ def test_buscar_config_defaults_match_rxrx_control_types() -> None:
 
 def test_control_perturbation_constant() -> None:
     assert CONTROL_PERTURBATION == "control"
+
+
+def _plate_with_missing_values() -> pd.DataFrame:
+    """
+    The plate above plus Costes-style columns that are NaN or infinite for
+    some cells. They shift between mock and disease like the other features,
+    so buscar selects them for its on-signature, as it did on real plates.
+    """
+    profiles = _plate_profiles()
+    rng = np.random.default_rng(1)
+    shift = np.repeat([0.0, 5.0, 1.0], len(profiles) // 3)  # mock, disease, drug
+    costes = rng.normal(shift, 1.0)
+    costes[[3, 50, 90]] = np.nan  # some mock, disease and treated cells
+    profiles["Cells_Correlation_Costes_Actin_DNA"] = costes
+    infinite = rng.normal(shift, 1.0)
+    infinite[7] = np.inf
+    profiles["Nuclei_Correlation_Overlap_Actin_DNA"] = infinite
+    return profiles
+
+
+def test_nonfinite_feature_columns_lists_nan_and_inf_features_only() -> None:
+    profiles = _plate_with_missing_values()
+    profiles["Metadata_note"] = [None] * len(profiles)  # not a feature column
+
+    assert nonfinite_feature_columns(profiles) == [
+        "Cells_Correlation_Costes_Actin_DNA",
+        "Nuclei_Correlation_Overlap_Actin_DNA",
+    ]
+
+
+def test_run_buscar_for_plate_scores_despite_missing_values(tmp_path: Path) -> None:
+    """A NaN makes buscar's distance zero, which it reports as a zero reference."""
+    dest_dir = tmp_path / "buscar" / "cellprofiler"
+
+    result = run_buscar_for_plate(
+        _plate_with_missing_values(),
+        dest_dir,
+        experiment="HRCE-1",
+        plate="25",
+        profiler="cellprofiler",
+    )
+
+    assert set(result.scores["perturbation"]) == {REF_STATE, "drugA__1.0"}
+    dropped = {
+        "Cells_Correlation_Costes_Actin_DNA",
+        "Nuclei_Correlation_Overlap_Actin_DNA",
+    }
+    assert set(result.dropped_features) == dropped
+    used = {feature for group in result.signatures for feature in group}
+    assert not used & dropped
+    summary = json.loads((dest_dir / "cellprofiler_summary.json").read_text())
+    assert set(summary["nonfinite_features_dropped"]) == dropped
+
+
+def test_run_buscar_for_plate_without_missing_values_drops_nothing(
+    tmp_path: Path,
+) -> None:
+    result = run_buscar_for_plate(
+        _plate_profiles(), tmp_path / "b", experiment="HRCE-1", plate="25"
+    )
+
+    assert result.dropped_features == ()

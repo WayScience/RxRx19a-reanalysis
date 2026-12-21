@@ -23,7 +23,9 @@
 #                     $RERX_PETA_ROOT/runs/<run-id>)
 # Optional: RERX_SCOPE (pilot or full; default pilot), RERX_RUN_ID
 #     (required for full), RERX_RESUME=1, RERX_PILOT_SCALE,
-#     RERX_SHARD_SIZE, SLURM_ACCOUNT, RERX_SIF, RERX_MORPHEM_SIF.
+#     RERX_SHARD_SIZE, SLURM_ACCOUNT, RERX_SIF, RERX_MORPHEM_SIF,
+#     RERX_MIN_FREE_TB (a new full run refuses to start when the durable
+#     root has less free space; default 6).
 set -euo pipefail
 
 : "${RERX_ROOT:?RERX_ROOT (scratch root) must be set}"
@@ -47,6 +49,25 @@ if [[ "${SCOPE}" == "full" ]]; then
     if [[ -e "${RERX_PETA_ROOT}/runs/${RUN_ID}" && "${RERX_RESUME:-0}" != "1" ]]; then
         printf 'Full run already exists; set RERX_RESUME=1 to resume it\n' >&2
         exit 2
+    fi
+    # The updated pipeline writes about 1.8 times the bytes per cell of the
+    # earlier 3 TB run, so expect roughly 5 TB. A resumed run already holds
+    # part of its output, so only a run that does not exist yet is checked.
+    # (A new run ID with RERX_RESUME=1 is still a new run.)
+    if [[ ! -e "${RERX_PETA_ROOT}/runs/${RUN_ID}" ]]; then
+        MIN_FREE_TB="${RERX_MIN_FREE_TB:-6}"
+        mkdir -p "${RERX_PETA_ROOT}"
+        FREE_KIB="$(df -Pk "${RERX_PETA_ROOT}" | awk 'NR==2 {print $4}')"
+        if [[ ! "${MIN_FREE_TB}" =~ ^[0-9]+$ || ! "${FREE_KIB}" =~ ^[0-9]+$ ]]; then
+            printf 'Could not read free space on %s\n' "${RERX_PETA_ROOT}" >&2
+            exit 2
+        fi
+        # 10# keeps a leading zero (010) from being read as octal.
+        if (( FREE_KIB < 10#${MIN_FREE_TB} * 1024 * 1024 * 1024 )); then
+            printf 'Only %s GiB free on %s; a full run needs %s TiB (RERX_MIN_FREE_TB)\n' \
+                "$(( FREE_KIB / 1024 / 1024 ))" "${RERX_PETA_ROOT}" "${MIN_FREE_TB}" >&2
+            exit 2
+        fi
     fi
 fi
 
