@@ -647,8 +647,8 @@ vector per cell (5 channels × 384 embedding dims). Runs in its own
 Apptainer container, on CPU.</p></li>
 <li><p><strong>Finalize (per plate, per profiler)</strong> — annotate, normalize, and
 select features with Pycytominer for both CellProfiler and MorphEm
-profiles, run a biological QC gate, and run buscar reversal
-scoring. See “Why the pipeline batches by plate” below.</p></li>
+profiles, check whether the controls separate, and run buscar
+reversal scoring. See “Why the pipeline batches by plate” below.</p></li>
 <li><p><strong>Fuse</strong> — join the two feature sets per cell on <code class="docutils literal notranslate"><span class="pre">Metadata_cell_id</span></code>
 into one combined profile (<code class="docutils literal notranslate"><span class="pre">rerx.fuse</span></code>), written under
 <code class="docutils literal notranslate"><span class="pre">profiles/fused/</span></code> with a <code class="docutils literal notranslate"><span class="pre">fusion.json</span></code> sidecar.</p></li>
@@ -676,9 +676,9 @@ pilot analysis reports that read the finished catalog at the end:</p>
     E --&gt; F[&quot;6 Finalize (per plate, per profiler)&lt;br/&gt;annotate + add perturbation&quot;]
     F --&gt; FQC1{{&quot;QC: coSMicQC outlier flag + drop&lt;br/&gt;flag_outliers (before normalizing)&quot;}}
     FQC1 --&gt; F2[&quot;normalize + select features&quot;]
-    F2 --&gt; FQC2{{&quot;QC: control separation gate&lt;br/&gt;check_control_separation&lt;br/&gt;(mock vs. disease, Cohen&#39;s d)&quot;}}
-    FQC2 -- pass --&gt; FB[&quot;buscar reversal scoring&lt;br/&gt;on-score / off-score per treatment&quot;]
-    FQC2 -- fail --&gt; FSkip[&quot;buscar skipped,&lt;br/&gt;reason logged&quot;]
+    F2 --&gt; FQC2{{&quot;QC: control separation check&lt;br/&gt;check_control_separation&lt;br/&gt;(mock vs. disease, Cohen&#39;s d; reported)&quot;}}
+    FQC2 -- check ran --&gt; FB[&quot;buscar reversal scoring&lt;br/&gt;on-score / off-score per treatment&quot;]
+    FQC2 -- check cannot run --&gt; FSkip[&quot;buscar skipped,&lt;br/&gt;reason logged&quot;]
     D -. sampled .-&gt; QCN{{&quot;QC: human crop spot-check&lt;br/&gt;qc/images/crop_spot_check.py&lt;br/&gt;(cytodataframe, manual review)&quot;}}
     FB --&gt; G
     FSkip --&gt; G[&quot;7 Fuse&lt;br/&gt;join CellProfiler + MorphEm&lt;br/&gt;per cell on Metadata_cell_id&quot;]
@@ -713,7 +713,7 @@ one.</p>
 <code class="docutils literal notranslate"><span class="pre">(experiment,</span> <span class="pre">plate)</span></code>. Every downstream step consumes one plate’s
 group at a time.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">rerx.finalize.finalize_plate</span></code> runs annotate, normalize,
-feature-select, the control-separation QC gate, and buscar for one
+feature-select, the control-separation check, and buscar for one
 plate. It never holds more than one plate’s cells in memory.</p></li>
 <li><p>A full run processes plates in separate Slurm tasks. The final task
 checks every plate before it publishes the catalog and <code class="docutils literal notranslate"><span class="pre">_SUCCESS</span></code>.</p></li>
@@ -725,6 +725,10 @@ across 57 plates. With 24 sites per shard, it plans 12,768 shards.</p>
 <p>The full workflow has completed on Alpine; see the verified results above.
 Before a new launch, check that compute nodes can reach the chosen Active
 PetaLibrary path and that the allocation has enough space.
+The updated pipeline writes about 1.8 times the bytes per cell of the earlier run,
+so expect roughly 5 TB (4.7 to 6.7 TB), not the earlier 3 TB.
+A new full run refuses to start when the durable root has less than 6 TiB free;
+set <code class="docutils literal notranslate"><span class="pre">RERX_MIN_FREE_TB</span></code> to change that.
 Use a clean checkout at the commit named in the new run ID.
 Run the launcher on a suitable workflow-head node inside <code class="docutils literal notranslate"><span class="pre">tmux</span></code>:</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nb">export</span><span class="w"> </span><span class="nv">PATH</span><span class="o">=</span><span class="s2">&quot;/curc/sw/install/bio/nextflow/25.10.2_env/bin:</span><span class="nv">$PATH</span><span class="s2">&quot;</span>
@@ -775,6 +779,13 @@ For the current full selection, expect 57 plates and 12,768 shards.</p></li>
 catalog schemas are read one file at a time, DuckDB uses a 4 GB buffer limit and two threads, and progress logs include process memory.
 The buffer limit is not a cap on total process memory.
 <code class="docutils literal notranslate"><span class="pre">COMPLETE_FULL</span></code> starts with 256 GB on <code class="docutils literal notranslate"><span class="pre">amem</span></code>, allows 12 hours, and increases memory on its two retries.
+<code class="docutils literal notranslate"><span class="pre">CELLPROFILER</span></code> runs up to 32 shards at once (the earlier run used 16).
+The updated pipeline takes about 1.8 times as long per shard, so the stage is expected to take about 6.5 days of compute.
+<code class="docutils literal notranslate"><span class="pre">FINALIZE_PLATE</span></code> sizes memory from the earlier run, which peaked at about 167 KB per cell (at most 178).
+The updated pipeline has 1.6 times as many columns, so VERO plates (up to 2.6M cells) are expected to need about 690 to 740 GB.
+VERO plates start at 800 GB and 20 hours, then retry at 960 GB and 1.5 TB; other plates start at 512 GB.
+The 1.5 TB step only fits the one 2.3 TB <code class="docutils literal notranslate"><span class="pre">amem</span></code> node.
+These sizes are an estimate and no VERO plate has run with the updated pipeline.
 The catalog must finish before <code class="docutils literal notranslate"><span class="pre">_SUCCESS</span></code> is written; a failure propagates rather than marking a partial run successful.
 The local tests and workflow preview do not prove that a full Alpine run will finish within the current time and storage limits.</p>
 <p>If a future project has a different batching unit (for example, per
@@ -783,22 +794,34 @@ The local tests and workflow preview do not prove that a full Alpine run will fi
 change.</p>
 </section>
 </section>
-<section id="the-biological-qc-gate">
-<h2>The biological QC gate<a class="headerlink" href="#the-biological-qc-gate" title="Link to this heading">#</a></h2>
+<section id="the-biological-control-check">
+<h2>The biological control check<a class="headerlink" href="#the-biological-control-check" title="Link to this heading">#</a></h2>
 <p>A technically clean run (every SQLite integrity check passes, every
 crop decodes) can still carry bad biology — a failed stain, or a dead
 plate where nothing grew. <code class="docutils literal notranslate"><span class="pre">rerx.validate.check_control_separation</span></code>
 catches this case.</p>
 <p>The check compares the mock and disease control populations on every
 morphology feature, using Cohen’s d effect size. If the median absolute
-effect size falls below a threshold (0.5 by default), the check fails
-for that plate.</p>
-<p>This check runs before buscar, not after, for a concrete reason: buscar
-itself raises an error when there is no separating feature between mock
-and disease (division by zero inside its Earth Mover’s Distance
-calculation). <code class="docutils literal notranslate"><span class="pre">finalize_plate</span></code> checks first, then skips buscar with a
-clear reason logged, instead of letting the whole run crash on one bad
-plate.</p>
+effect size falls below a threshold (0.5 by default), the check reports
+a failure for that plate.</p>
+<p>The result is recorded in <code class="docutils literal notranslate"><span class="pre">run_summary.json</span></code> and does not stop buscar.
+A plate whose controls separate weakly still gets scores, and you can
+read the weak separation beside them. Buscar is skipped, with the reason
+logged, only when the check cannot run. That happens when the mock or
+disease control group is missing, or when no feature has at least two
+values in each group to compare. If buscar itself raises an error on a plate,
+for example a division by zero when no feature separates the controls,
+<code class="docutils literal notranslate"><span class="pre">finalize_plate</span></code> records that reason and skips buscar for that plate
+instead of crashing the run.</p>
+<p>The earlier verified full run predates this change. It skipped buscar on
+every plate because the check then blocked it.</p>
+<p>Buscar also leaves out any feature that is NaN or infinite for some cell,
+and lists those features under <code class="docutils literal notranslate"><span class="pre">nonfinite_features_dropped</span></code> in the plate’s
+<code class="docutils literal notranslate"><span class="pre">&lt;profiler&gt;_summary.json</span></code>. The updated pipeline adds Costes colocalization
+measurements that CellProfiler leaves empty for some cells (19 columns, 45%
+of cells in the pilot plate). A NaN makes buscar’s distance zero, and buscar
+then fails with “Reference distance is zero”. In the Alpine pilot this
+skipped CellProfiler buscar on the plate while MorphEm scored.</p>
 </section>
 <section id="buscar-reversal-scoring">
 <h2>buscar reversal scoring<a class="headerlink" href="#buscar-reversal-scoring" title="Link to this heading">#</a></h2>
@@ -806,7 +829,7 @@ plate.</p>
 infected-plus-treatment wells. buscar learns what infection changes from
 the first two groups, then scores each drug and dose against them. It
 runs separately for each plate and feature set (CellProfiler or MorphEm)
-after the control-separation QC check passes.</p>
+once the control check can run (both control groups with usable values).</p>
 <div class="highlight-mermaid notranslate"><div class="highlight"><pre><span></span>flowchart TD
     H[&quot;RxRx19a mock&lt;br/&gt;healthy = buscar target&quot;]
     I[&quot;RxRx19a active_untreated&lt;br/&gt;infected = buscar reference&quot;]
@@ -849,8 +872,9 @@ known-active versus known-inactive drugs. Across plates, we can check
 whether these patterns repeat. By scoring CellProfiler and MorphEm
 separately, we can ask whether the two feature sets favor the same
 treatments. Their feature values and signatures differ, so compare
-score patterns rather than raw features. A plate whose healthy and
-infected controls do not separate is skipped, not given buscar scores.</p>
+score patterns rather than raw features. A plate whose control check cannot
+run (no healthy or no infected controls, or no feature with enough values to compare) is skipped. A plate whose controls separate weakly
+still gets scores, and <code class="docutils literal notranslate"><span class="pre">run_summary.json</span></code> records the weak separation.</p>
 <p>The finalize stage records RxRx19a well labels in
 <code class="docutils literal notranslate"><span class="pre">Metadata_rxrx_control_type</span></code>, and groups replicates for scoring with
 <code class="docutils literal notranslate"><span class="pre">Metadata_perturbation</span></code> (for example,
@@ -865,7 +889,7 @@ itself is excluded from this score table).</p>
 <h2>Other run outputs<a class="headerlink" href="#other-run-outputs" title="Link to this heading">#</a></h2>
 <p>The file walkthrough under “Latest verified production results” describes the current full run.
 Pilot runs can also contain Recursion site embeddings under <code class="docutils literal notranslate"><span class="pre">baseline/</span></code>, comparison results under <code class="docutils literal notranslate"><span class="pre">comparisons/</span></code>, and a crop-review notebook under <code class="docutils literal notranslate"><span class="pre">qc/images/</span></code>.
-Runs that pass the biological control-separation check can contain buscar signatures and scores under <code class="docutils literal notranslate"><span class="pre">buscar/&lt;profiler&gt;/experiment=&lt;e&gt;/plate=&lt;p&gt;/</span></code>.
+Plates whose control check ran can contain buscar signatures and scores under <code class="docutils literal notranslate"><span class="pre">buscar/&lt;profiler&gt;/experiment=&lt;e&gt;/plate=&lt;p&gt;/</span></code>.
 These optional outputs are not present in the current full run.</p>
 <p>Parquet remains the canonical data; the catalog only refers to those files.
 For an interrupted catalog, follow the recovery steps above rather than removing files from a completed run.</p>
@@ -903,7 +927,7 @@ this dataset’s cell type and stains. A new dataset needs its own
 above.</p></li>
 </ul>
 <p>Everything else — sharding, container invocation, CytoTable conversion,
-crops, MorphEm embedding, the QC gate, buscar, fusion, the catalog, and
+crops, MorphEm embedding, the control check, buscar, fusion, the catalog, and
 the Nextflow/Slurm orchestration — works unchanged.</p>
 </section>
 <section id="experiment-specs">
