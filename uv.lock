@@ -1269,7 +1269,7 @@ toml = [
 
 [[package]]
 name = "cp-anywhere"
-version = "0.0.9"
+version = "0.0.10"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "numpy" },
@@ -1279,13 +1279,13 @@ dependencies = [
     { name = "pyarrow" },
     { name = "tifffile" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/ec/4c/38ab58184335fc067450c5d115279c6300ec3ecd906511c6c0e44ccd2a4f/cp_anywhere-0.0.9.tar.gz", hash = "sha256:ef1f0f4e96dfea5629b751cc76df9a30819b30a1cd8d478db3b6289bc6118974", size = 51201153, upload-time = "2026-12-19T01:27:30.195Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/9e/cc/4da9dac9c1bbf764b7d3ad660771fd351251db2f080d2536140dbbd5b961/cp_anywhere-0.0.10.tar.gz", hash = "sha256:184b4223eee79ab4dfbbe66001de34e36a4498877fe8d92aea21c646bc636cbd", size = 51214515, upload-time = "2026-12-21T13:51:29.78Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/02/28/2589cf0a026969d1b24f81b4f9c6fad8dcb27ae6e7f9fe68ae7afc70f32f/cp_anywhere-0.0.9-cp311-abi3-macosx_10_12_x86_64.whl", hash = "sha256:ea2134c1dabad0c69c16ac1d43cc0c30cb9f35d7b87aad58d2750383c0203057", size = 51437734, upload-time = "2026-12-19T01:27:13.413Z" },
-    { url = "https://files.pythonhosted.org/packages/a6/78/8bae3f4570152ce627db135ad5eada052102665909b1731f6b1ace3e6457/cp_anywhere-0.0.9-cp311-abi3-macosx_11_0_arm64.whl", hash = "sha256:ad2de64024bf5da7d5690dd84553cd4eff1c322d81cb7ec816cfff6d7b9e0c3e", size = 51327577, upload-time = "2026-12-19T01:27:16.502Z" },
-    { url = "https://files.pythonhosted.org/packages/8b/7d/33619bf014bc5c93dc2923e6dbb58223d17ba39cab36c71e422d10fccca6/cp_anywhere-0.0.9-cp311-abi3-manylinux2014_aarch64.manylinux_2_17_aarch64.whl", hash = "sha256:0a83eebf2f9146518a3c89ee57d4341e54ff8dc1d25abd14879908692035ade9", size = 51466171, upload-time = "2026-12-19T01:27:20.539Z" },
-    { url = "https://files.pythonhosted.org/packages/cb/e1/5dae6ed4626a02b3e29ddac3219ac6b301d0b02edbe2399d9ca8e46779d0/cp_anywhere-0.0.9-cp311-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:1269cd95e25e32c5a0d06331363be40f7a3081f4ce40f630d3e880d6e8962eb7", size = 51565481, upload-time = "2026-12-19T01:27:23.418Z" },
-    { url = "https://files.pythonhosted.org/packages/22/55/eb961c1e2bbdd6d847455bb02ccacceece25a6dc452c1aebcf8e6d573068/cp_anywhere-0.0.9-cp311-abi3-win_amd64.whl", hash = "sha256:ddecf41f8f093b0bbcc846ae3457a9aafcd8a997c9b3bd6d93a52b4e565b5de7", size = 51344316, upload-time = "2026-12-19T01:27:27.012Z" },
+    { url = "https://files.pythonhosted.org/packages/4e/6b/b37c5822ce6ea031e20e81a4c750c3bc0d44aa6aee6d6906289b4e253bf5/cp_anywhere-0.0.10-cp311-abi3-macosx_10_12_x86_64.whl", hash = "sha256:c9862198d105106f895caf5868f60e79bbd115c2fd8ba6282dd0480e5d9f76d9", size = 51449089, upload-time = "2026-12-21T13:50:58.816Z" },
+    { url = "https://files.pythonhosted.org/packages/48/71/b2d0a332b907f96ba38beefd9f20b1d775ba424b94c4c8a38f4e2c1967bb/cp_anywhere-0.0.10-cp311-abi3-macosx_11_0_arm64.whl", hash = "sha256:ef9ee1957e5f8674fc62113aa8e1ebf36934ba581c5f5e6df11abcbc390f878d", size = 51339815, upload-time = "2026-12-21T13:51:04.981Z" },
+    { url = "https://files.pythonhosted.org/packages/37/ee/427d66916fec096ccd471f848ee7f0893fc91697f40c2cc694c3370a8102/cp_anywhere-0.0.10-cp311-abi3-manylinux2014_aarch64.manylinux_2_17_aarch64.whl", hash = "sha256:d9d8bc8f612d59a6d2a801e9459f8a0bf3d560af9d4d6318d9760887e2b0ff12", size = 51484091, upload-time = "2026-12-21T13:51:10.987Z" },
+    { url = "https://files.pythonhosted.org/packages/77/36/73583f3027026163e5d95bbfa9a2503ad5cf1083af083f68b63dc3682f9a/cp_anywhere-0.0.10-cp311-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:454e118a1c363b5b16c7feb56d6bcc2011801dc52a2f465bdcb1ebfde068078f", size = 51577111, upload-time = "2026-12-21T13:51:16.792Z" },
+    { url = "https://files.pythonhosted.org/packages/81/a9/76f29d4dc4fc0a1a61c575b2e3118cde6dc5e1d070e73275f335cd0a187c/cp_anywhere-0.0.10-cp311-abi3-win_amd64.whl", hash = "sha256:883e513e5c1974f6e2f3f54abaade85701edd1155911de608bb1f247b389f9d5", size = 51355848, upload-time = "2026-12-21T13:51:23.156Z" },
 ]
 
 [package.optional-dependencies]
@@ -5641,7 +5641,7 @@ notebooks = [
 requires-dist = [
     { name = "buscar", git = "https://github.com/WayScience/buscar.git" },
     { name = "cosmicqc", specifier = ">=1.1.3" },
-    { name = "cp-anywhere", extras = ["dogscope"], specifier = ">=0.0.9" },
+    { name = "cp-anywhere", extras = ["dogscope"], specifier = ">=0.0.10" },
     { name = "cytodataframe", specifier = ">=0.3.5" },
     { name = "cytotable", specifier = ">=1.2.6" },
     { name = "duckdb", specifier = ">=1.5.5" },
