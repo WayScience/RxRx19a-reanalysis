@@ -9,7 +9,7 @@ repos:
     -   id: check-yaml
     -   id: detect-private-key
 -   repo: https://github.com/tox-dev/pyproject-fmt
-    rev: "v2.31.2"
+    rev: "v2.31.6"
     hooks:
     -   id: pyproject-fmt
         args: [ "--table-format", "long", "--no-generate-python-version-classifiers" ]
@@ -42,7 +42,7 @@ repos:
     -   id: yamllint
         exclude: pre-commit-config.yaml
 -   repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: "v0.17.6"
+    rev: "v0.17.8"
     hooks:
     -   id: ruff-format
         exclude: ^\.vulture_whitelist\.py$
